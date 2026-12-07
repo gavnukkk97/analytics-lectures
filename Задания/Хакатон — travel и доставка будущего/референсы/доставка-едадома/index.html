@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ЕдаДома — строка, холодильник и полоска (референс к хакатону)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#F0642D; --red-d:#D24F1C; --red-soft:#FDEDE6;
+  --green:#2BA84A; --green-d:#1E8A3A; --green-soft:#E5F5E9;
+  --yellow:#FFC83D; --yellow-soft:#FFF4D6;
+  --ink:#1C1C1E; --ink2:#5E5E64; --ink3:#9C9CA3;
+  --bg:#F2F2F4; --page:#ECECEF; --card:#FFFFFF; --line:#E7E7EB;
+  --shadow:0 2px 10px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.45}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;text-align:inherit}
+a{color:var(--red-d)}
+svg{display:block}
+
+/* ---------- page ---------- */
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.hero{padding-top:40px;padding-bottom:8px}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--red)}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1.02;margin:10px 0 14px;letter-spacing:-.02em}
+.lead{font-size:18px;color:#3A3A40;max-width:780px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.fact{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow)}
+.fact b{display:block;font-size:34px;font-weight:800;line-height:1;color:var(--red)}
+.fact span{display:block;font-size:14px;color:var(--ink2);margin-top:8px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+.toc a:hover{border-color:var(--red);color:var(--red)}
+section.block{padding-top:44px;padding-bottom:8px}
+.block h2{font-size:30px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+.block .sub{color:var(--ink2);font-size:16px;max-width:820px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:17px;font-weight:800;margin-bottom:6px}
+.card p,.card li{font-size:14.5px;color:#3A3A40}
+.card ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--red-soft);color:var(--red);font-weight:800;font-size:13px;margin-bottom:10px}
+.num.g{background:var(--green-soft);color:var(--green-d)}
+.num.y{background:var(--yellow-soft);color:#8A5A00}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);font-size:14.5px}
+.tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);font-weight:700;padding:12px 16px;background:#FAFAFB;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:600}
+.tbl-wrap{overflow-x:auto;border-radius:20px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.tag.g{background:var(--green-soft);color:var(--green-d)}
+.tag.y{background:var(--yellow-soft);color:#8A5A00}
+.tag.r{background:var(--red-soft);color:var(--red-d)}
+.tag.n{background:#EEEEF1;color:var(--ink2)}
+.quote{border-left:3px solid var(--red);padding:2px 0 2px 12px;font-size:14.5px;color:#3A3A40;margin-top:8px}
+.quote small{display:block;color:var(--ink3);font-size:12px;margin-top:2px}
+.tree{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.tree .card h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.tree .ns{background:var(--red);color:#fff}
+.tree .ns h3{color:rgba(255,255,255,.75)}
+.tree .ns p{color:#fff;font-size:17px;font-weight:700}
+.refs .card a{font-weight:700;text-decoration:none}
+.refs .card a:hover{text-decoration:underline}
+.lesson{margin-top:8px;font-size:13.5px;color:var(--green-d);font-weight:600}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.flow .card{flex:1;min-width:200px}
+.arrow{align-self:center;color:var(--ink3);font-size:22px;font-weight:800}
+footer{padding-top:36px;padding-bottom:48px;color:var(--ink3);font-size:13px}
+@media (max-width:900px){.grid3,.tree,.grid4{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr}.arrow{display:none}}
+@media (max-width:620px){.grid2,.grid3,.tree,.grid4{grid-template-columns:1fr}.tbl{font-size:13.5px}.tbl th,.tbl td{padding:10px}}
+
+/* ---------- prototype stage ---------- */
+.stage{display:grid;grid-template-columns:240px fit-content(414px) 300px;gap:28px;align-items:start;justify-content:center;padding:28px 0 8px}
+.steps h3,.notes h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);font-weight:700;margin-bottom:8px}
+.steps{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none}
+.step{display:flex;gap:10px;width:100%;padding:8px 10px;border-radius:14px;transition:.15s;align-items:flex-start}
+.step:hover{background:rgba(255,255,255,.7)}
+.step.on{background:#fff;box-shadow:var(--shadow)}
+.step i{flex:none;width:22px;height:22px;border-radius:7px;background:#E2E2E6;color:var(--ink2);font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.step.on i{background:var(--red);color:#fff}
+.step b{display:block;font-size:14px;font-weight:700;line-height:1.25}
+.step span{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.3}
+.reset{margin-top:10px;width:100%;padding:9px 12px;border-radius:12px;border:1.5px solid #D8D8DD;background:#fff;font-weight:700;font-size:13.5px;text-align:center}
+.reset:hover{border-color:var(--red);color:var(--red)}
+.notes{position:sticky;top:16px}
+.note-card{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:var(--shadow)}
+.note-card h4{font-size:17px;font-weight:800;margin-bottom:8px;line-height:1.25}
+.note-card ul{padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.note-card li{font-size:14px;color:#3A3A40}
+.note-card .src{margin-top:10px;font-size:12px;color:var(--ink3)}
+.holder{position:relative;flex:none}
+.phone{position:absolute;left:0;top:0;width:414px;height:868px;border-radius:62px;background:#141416;padding:12px;transform-origin:0 0;box-shadow:0 30px 70px rgba(0,0,0,.22),inset 0 0 0 2px #2C2C30}
+.mobile-steps{display:none}
+@media (max-width:1180px){.stage{grid-template-columns:220px fit-content(414px)}.notes{grid-column:1 / -1;position:static;max-width:760px;justify-self:center;width:100%}}
+@media (max-width:760px){.stage{grid-template-columns:minmax(0,1fr);justify-items:center}.steps{display:none}.mobile-steps{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}
+  .mobile-steps button{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  .mobile-steps button.on{background:var(--red);border-color:var(--red);color:#fff}}
+
+/* ---------- inside the phone ---------- */
+.display{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:var(--bg)}
+.sbar{position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 42px;font-weight:700;font-size:15px;z-index:90;pointer-events:none}
+.sbar .r{display:flex;gap:6px;align-items:center;font-size:13px}
+.sbar .bat{background:var(--ink);color:#fff;border-radius:5px;padding:0 5px;font-size:11.5px;line-height:17px}
+.island{position:absolute;top:11px;left:50%;width:120px;height:34px;margin-left:-60px;background:#000;border-radius:20px;z-index:91}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;background:#111;border-radius:3px;z-index:92;pointer-events:none}
+.screen{position:absolute;top:50px;left:0;right:0;bottom:82px;display:none;flex-direction:column;background:var(--bg)}
+.screen.on{display:flex;animation:fade .18s ease}
+@keyframes fade{from{transform:translateY(4px)}to{transform:none}}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:82px;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px 0;z-index:40}
+.tab{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;color:#8E8E93;font-size:10.5px;font-weight:600;white-space:nowrap}
+.tab svg{width:23px;height:23px}
+.tab.on{background:var(--red-soft);color:var(--red)}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar,.hs::-webkit-scrollbar,.feed::-webkit-scrollbar{display:none}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none}
+
+/* progress bar that runs through every screen */
+.xp{display:block;width:calc(100% - 32px);margin:0 16px;padding:7px 12px 8px;background:#fff;border-radius:14px;box-shadow:var(--shadow);flex:none}
+.xp-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}
+.xp-lvl{display:flex;align-items:center;gap:6px}
+.xp-lvl i{font-style:normal;width:18px;height:18px;border-radius:6px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:11px}
+.xp-left{color:var(--ink2);font-weight:600}
+.xp-track{position:relative;height:6px;border-radius:4px;background:#ECECEF;margin-top:6px;overflow:hidden}
+.xp-track b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#2BA84A,#7ED957);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.xp-track u{position:absolute;top:0;bottom:0;border-radius:4px;background:repeating-linear-gradient(45deg,#FFC83D 0 6px,#FFDD7A 6px 12px);opacity:.95}
+
+/* chat screen */
+.chdr{display:flex;align-items:center;gap:8px;padding:4px 16px 8px;flex:none}
+.addr{flex:1;display:flex;align-items:center;gap:9px;min-width:0}
+.addr-ic{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);flex:none;font-size:19px}
+.addr b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addr small{display:block;font-size:12px;color:var(--green-d);font-weight:600}
+.hbtn{width:38px;height:38px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);flex:none;color:var(--ink2)}
+.hbtn svg{width:20px;height:20px}
+.qrbtn{display:flex;align-items:center;gap:6px;background:var(--green);color:#fff;border-radius:12px;padding:8px 11px 8px 9px;font-size:13px;font-weight:700;box-shadow:0 6px 14px rgba(43,168,74,.25)}
+.qrbtn svg{width:20px;height:20px}
+.chips{gap:7px;padding:9px 16px 8px;flex:none}
+.chip{flex:none;background:#fff;border:1px solid #E3E3E8;border-radius:13px;padding:7px 11px;font-size:13px;font-weight:600;white-space:nowrap;transition:.12s}
+.chip:hover{border-color:var(--red)}
+.chip:active{transform:scale(.96)}
+.screen.is-empty #chips{display:none}
+.feed{flex:1;overflow-y:auto;scrollbar-width:none;padding:6px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.feed.has-pill{padding-bottom:62px}
+/* empty main */
+.empty{margin:auto 0;display:flex;flex-direction:column;gap:9px;padding:6px 2px}
+.empty .hi{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:4px}
+.av-big{width:50px;height:50px;border-radius:18px;background:linear-gradient(135deg,#FF8A4C,#F0642D);color:#fff;font-weight:800;font-size:28px;display:grid;place-items:center;box-shadow:0 10px 22px rgba(227,38,46,.28);animation:breathe 2.8s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.empty h2{font-size:22px;font-weight:800;margin-top:10px;line-height:1.15}
+.empty p{font-size:13.5px;color:var(--ink2);margin-top:4px;max-width:290px}
+.tile-photo{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:20px;padding:12px 14px;width:100%;text-align:left}
+.tile-photo .ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:22px;flex:none}
+.tile-photo b{display:block;font-size:15px;line-height:1.2}
+.tile-photo small{display:block;font-size:12px;color:#C9C9CF;margin-top:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:#fff;border-radius:18px;padding:10px 12px;box-shadow:var(--shadow);min-height:80px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;gap:4px}
+.tile .e{font-size:22px;line-height:1}
+.tile b{display:block;font-size:13.5px;font-weight:700;line-height:1.2}
+.tile small{display:block;font-size:11.5px;color:var(--ink3);margin-top:1px}
+.hint{text-align:center;font-size:12px;color:var(--ink3);margin-top:2px}
+/* fridge block on main + fridge screen + checklist */
+.home-block{background:var(--ink);color:#fff;border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.home-block .hb-t{font-size:15px;font-weight:800;line-height:1.2;padding:0 2px;text-align:left;color:#fff;width:100%}
+.home-block .hb-t small{display:block;font-size:12px;color:#C9C9CF;font-weight:500;margin-top:3px}
+.hb-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hb-row button{background:rgba(255,255,255,.13);border-radius:14px;padding:9px 10px;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;text-align:left;line-height:1.2}
+.hb-row button span{font-size:18px}
+.hb-row.light button{background:#F2F2F4;color:var(--ink)}
+.hb-photo{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.28);border-radius:14px;padding:8px 10px;color:#fff;font-size:13px;font-weight:700;line-height:1.2}
+.hb-photo .i{font-size:18px}
+.hb-photo small{display:block;font-size:11.5px;color:#BDBDC4;font-weight:500;margin-top:2px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat3 .stat{padding:10px}
+.stat3 .stat small{font-size:11.5px;line-height:1.2;display:block}
+.transit{border:1.5px dashed var(--green)}
+.lb{width:38px;height:6px;border-radius:3px;background:#ECECEF;overflow:hidden;flex:none}
+.lb i{display:block;height:100%;background:var(--green);border-radius:3px}
+.frx{width:26px;height:26px;border-radius:50%;background:#F2F2F4;color:var(--ink3);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.frx:hover{background:var(--red-soft);color:var(--red)}
+.avs.sm{margin-top:0}
+.avs.sm span{width:28px;height:28px;font-size:11px;border-width:2px;margin-right:-7px}
+.chk{background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(0,0,0,.06);overflow:hidden}
+.chk-g{padding:8px 13px 2px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}
+.chk-r{display:flex;align-items:center;gap:9px;padding:6px 13px;width:100%;text-align:left}
+.chk-r .bx{width:22px;height:22px;border-radius:7px;border:2px solid #D3D3D9;flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+.chk-r.on .bx{background:var(--green);border-color:var(--green)}
+.chk-r .e{width:30px;height:30px;border-radius:9px;background:#F6F6F8;display:grid;place-items:center;font-size:17px;flex:none}
+.chk-r .t{flex:1;min-width:0}
+.chk-r .t b{display:block;font-size:13px;font-weight:600;line-height:1.2}
+.chk-r .t small{font-size:11.5px;color:var(--ink3)}
+.chk-r:not(.on) .t b{color:var(--ink3);text-decoration:line-through}
+.chk-r .st{font-size:11px;font-weight:700;white-space:nowrap;color:var(--ink3)}
+.chk-r.on .st{color:var(--green-d)}
+.chk .btn-p{display:block;width:calc(100% - 26px);margin:10px 13px 12px}
+.callout{background:#fff;border:1.5px solid var(--red);border-radius:20px;padding:16px 18px;font-size:15.5px;margin-top:16px;color:#2A2A2E}
+.callout b{color:var(--red-d)}
+.mcp{align-self:flex-start;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:10.5px;color:#7C7C85;background:#E9E9EE;border-radius:8px;padding:4px 8px;line-height:1.35}
+.nomcp .mcp{display:none}
+.mcp-tg{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;padding:0 4px}
+.mcp-tg input{width:16px;height:16px;accent-color:var(--red)}
+.nut{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:7px}
+.nut span{width:70px;color:var(--ink2)}
+.nut .bar{flex:1;height:7px;border-radius:4px;background:#ECECEF;overflow:hidden}
+.nut .bar i{display:block;height:100%;border-radius:4px}
+.nut b{width:42px;text-align:right;font-size:12.5px}
+.tool{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:13px;white-space:nowrap}
+/* messages */
+.m-user{align-self:flex-end;background:var(--ink);color:#fff;padding:9px 14px;border-radius:18px 18px 6px 18px;font-size:14.5px;max-width:82%}
+.m-user .ph{display:flex;flex-direction:column;gap:6px}
+.m-user .ls{width:46px;height:58px;border-radius:8px;background:repeating-linear-gradient(0deg,#fff 0 6px,#DADADF 6px 7px);display:block}
+.fridge{width:176px;height:130px;border-radius:12px;background:linear-gradient(180deg,#EAF4FB,#D6E8F5);position:relative;overflow:hidden;border:3px solid #fff}
+.fridge i{position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.95)}
+.fridge span{position:absolute;font-size:21px;line-height:1}
+.m-ai{display:flex;gap:8px;align-items:flex-start}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#FF8A4C,#F0642D);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 3px 8px rgba(227,38,46,.25);margin-top:1px}
+.ai-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.bub{align-self:flex-start;background:#fff;border-radius:6px 18px 18px 18px;padding:9px 13px;font-size:14.5px;box-shadow:var(--shadow)}
+.bub ol{padding-left:18px}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#C4C4CA;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.3}50%{opacity:1}}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{background:transparent;border:1px solid #D9D9DE;border-radius:12px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.fchip:hover{border-color:var(--red);color:var(--red)}
+.recipe{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:9px 11px;box-shadow:var(--shadow)}
+.recipe .e{width:44px;height:44px;border-radius:12px;background:#FFF1E8;display:grid;place-items:center;font-size:26px;flex:none}
+.recipe b{display:block;font-size:14px;font-weight:700;line-height:1.2}
+.recipe small{font-size:12px;color:var(--ink2)}
+.recipe button{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--red);white-space:nowrap}
+.social{display:flex;align-items:center;gap:8px;background:var(--green-soft);border-radius:14px;padding:8px 11px;font-size:12.5px;color:var(--green-d);font-weight:600}
+.share{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px dashed #D3D3D9;border-radius:14px;padding:8px 11px;font-size:13px;font-weight:700}
+.share button{font-size:12.5px;color:var(--red);font-weight:700}
+.menu-week{background:#fff;border-radius:16px;padding:8px 12px;box-shadow:var(--shadow);font-size:13px}
+.menu-week div{display:flex;gap:10px;padding:3px 0}
+.menu-week b{width:22px;color:var(--ink3);flex:none}
+.det{display:flex;flex-wrap:wrap;gap:5px}
+.det span{background:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:600;box-shadow:var(--shadow)}
+.det span.q{background:var(--yellow-soft);color:#7A4E00}
+.opt{background:#fff;border-radius:16px;box-shadow:0 3px 14px rgba(0,0,0,.06);overflow:hidden}
+.opt-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.opt-h.g{background:var(--green-soft);color:var(--green-d)}
+.opt-h.y{background:var(--yellow-soft);color:#7A4E00}
+.opt-h.r{background:var(--red-soft);color:var(--red-d)}
+.opt .recipe,.opt .gcard{box-shadow:none;border-radius:0}
+.opt .gcard{border-top:1px solid #F1F1F3}
+.opt .plan{padding:10px 12px 12px;font-size:13px;color:#3A3A40}
+.opt .plan .btn-p{display:block;width:100%;margin-top:9px}
+.gcard{background:#fff;border-radius:18px;box-shadow:0 3px 14px rgba(0,0,0,.06);overflow:hidden}
+.gc-h{padding:11px 13px 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gc-h b{font-size:14.5px;font-weight:800}
+.gc-h span{font-size:12px;color:var(--ink3);white-space:nowrap}
+.gi{display:flex;align-items:center;gap:9px;padding:6px 13px}
+.gi + .gi{border-top:1px solid #F3F3F5}
+.gi .e{width:34px;height:34px;border-radius:10px;background:#F6F6F8;display:grid;place-items:center;font-size:19px;flex:none}
+.gi .t{flex:1;min-width:0}
+.gi .t b{display:block;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi .t small{font-size:11.5px;color:var(--ink3)}
+.gi .t .sw{font-size:11.5px;color:var(--green-d);font-weight:700;margin-left:4px}
+.gi .pr{text-align:right;font-size:13px;font-weight:800;white-space:nowrap}
+.gi .pr s{display:block;font-size:11px;color:var(--ink3);font-weight:500}
+.gi .pr.promo{color:var(--red)}
+.qty{display:flex;align-items:center;gap:3px}
+.qb{width:24px;height:24px;border-radius:8px;background:#F0F0F3;font-weight:800;font-size:14px;display:grid;place-items:center;line-height:1}
+.qv{min-width:16px;text-align:center;font-size:12.5px;font-weight:700}
+.gc-sum{margin:4px 13px 0;padding:9px 0 2px;border-top:1px dashed #E2E2E7;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.gc-sum .tot{font-size:12px;color:var(--ink2)}
+.gc-sum .tot b{font-size:18px;color:var(--ink);font-weight:800;margin-right:4px}
+.gc-sum .tot s{color:var(--ink3)}
+.gc-sum .sv{display:block;color:var(--red);font-weight:700;font-size:12px;margin-top:1px}
+.split{margin:8px 13px 0;background:#FAFAFB;border-radius:12px;padding:6px 10px}
+.split div{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0}
+.split div b{font-weight:700}
+.xpb{flex:none;background:var(--yellow-soft);color:#7A4E00;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:800}
+.gc-act{display:flex;gap:7px;padding:9px 13px 12px}
+.btn-p{flex:1;background:var(--red);color:#fff;border-radius:13px;padding:10px 12px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 6px 14px rgba(227,38,46,.22)}
+.btn-p.done{background:var(--green);box-shadow:none}
+.btn-s{background:#F2F2F4;border-radius:13px;padding:10px 12px;font-size:13.5px;font-weight:700;text-align:center;white-space:nowrap}
+.cartpill{position:absolute;left:14px;right:14px;bottom:70px;display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:9px 12px;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:20}
+.cartpill.on{display:flex;animation:fade .2s}
+.cartpill .c{width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:13px;font-weight:800}
+.cartpill b{font-size:14.5px}
+.cartpill small{display:block;font-size:11.5px;color:#BDBDC4}
+.cartpill .go{margin-left:auto;background:var(--red);border-radius:11px;padding:7px 11px;font-size:13px;font-weight:700}
+.dock{flex:none;display:flex;align-items:center;gap:7px;padding:8px 12px 10px;background:rgba(242,242,244,.95);border-top:1px solid rgba(0,0,0,.05)}
+.dk{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);flex:none;color:var(--ink2)}
+.dk svg{width:20px;height:20px}
+.inp{flex:1;display:flex;align-items:center;background:#fff;border:1.5px solid #E3E3E8;border-radius:20px;padding:0 6px 0 13px;height:42px;min-width:0}
+.inp:focus-within{border-color:var(--red)}
+.inp input{flex:1;outline:none;font-size:14.5px;min-width:0}
+.inp input::placeholder{color:var(--ink3)}
+.inp .mic{width:30px;height:30px;display:grid;place-items:center;color:var(--ink2)}
+.inp .mic svg{width:19px;height:19px}
+.send{width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.send svg{width:19px;height:19px}
+
+/* onboarding */
+.onb{position:absolute;inset:0;z-index:86;background:linear-gradient(180deg,#FFF4EE 0%,#F2F2F4 55%);display:none;flex-direction:column;padding:72px 22px 34px}
+.onb.on{display:flex}
+.onb .big-av{width:84px;height:84px;border-radius:28px;background:linear-gradient(135deg,#FF8A4C,#F0642D);color:#fff;font-size:40px;font-weight:800;display:grid;place-items:center;box-shadow:0 14px 30px rgba(227,38,46,.3)}
+.onb h2{font-size:28px;font-weight:800;line-height:1.1;margin-top:18px}
+.onb p{font-size:15px;color:var(--ink2);margin-top:8px}
+.feat{display:flex;gap:10px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.feat span{font-size:20px}
+.phone-in{display:flex;align-items:center;background:#fff;border:1.5px solid #E3E3E8;border-radius:16px;height:52px;padding:0 14px;font-size:17px;font-weight:600}
+.spacer{flex:1}
+.onb .btn-p{flex:none;padding:14px;font-size:16px}
+.found{background:linear-gradient(135deg,#35B44A,#1E8A3A);color:#fff;border-radius:20px;padding:14px;margin-top:14px}
+.found .xp-track{background:rgba(255,255,255,.25);height:8px;margin-top:10px}
+.found .xp-track b{background:#FFC83D;transition:width 1.6s ease}
+.persona{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pers{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;font-size:15px;font-weight:700;width:100%}
+.pers small{display:block;font-size:12px;color:var(--ink2);font-weight:500}
+.pers.on{border-color:var(--red);background:#FFF8F4}
+.pers .e{font-size:22px}
+
+/* generic screen header */
+.shdr{padding:8px 16px 10px;flex:none;display:flex;align-items:center;justify-content:space-between}
+.shdr h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.pad{padding:12px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.pcard{background:#fff;border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.pcard h3{font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pcard h3 small{font-size:12px;color:var(--ink3);font-weight:600}
+.pcard p{font-size:13px;color:var(--ink2);margin-top:4px}
+.mini-btn{background:var(--red-soft);color:var(--red-d);border-radius:11px;padding:7px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.mini-btn.g{background:var(--green-soft);color:var(--green-d)}
+.new{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--yellow);color:#5A3B00;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.avs{display:flex;align-items:center;margin-top:10px}
+.avs span{width:36px;height:36px;border-radius:50%;border:2.5px solid #fff;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;margin-right:-8px}
+.avs .add{background:#F0F0F3;color:var(--ink2);font-size:18px}
+.lrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F1F1F3;font-size:13.5px}
+.lrow:first-of-type{border-top:0}
+.lrow .e{width:32px;height:32px;border-radius:10px;background:#F6F6F8;display:grid;place-items:center;font-size:17px;flex:none}
+.lrow .t{flex:1;min-width:0}
+.lrow .t b{display:block;font-weight:600}
+.lrow .t small{color:var(--ink3);font-size:12px}
+.goal{background:linear-gradient(135deg,#2BA84A,#1E8A3A);color:#fff}
+.goal p{color:rgba(255,255,255,.88)}
+.goal .xp-track{background:rgba(255,255,255,.25)}
+.goal .xp-track b{background:#FFC83D}
+.goal .mini-btn{background:#fff;color:var(--green-d)}
+
+/* level screen */
+.lvl-hero{background:linear-gradient(140deg,#2BA84A 0%,#178535 100%);color:#fff;border-radius:24px;padding:16px;position:relative;overflow:hidden}
+.lvl-hero .lv{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border-radius:10px;padding:4px 9px;font-size:12px;font-weight:700}
+.lvl-hero h2{font-size:26px;font-weight:800;margin-top:8px;line-height:1.1}
+.lvl-hero p{font-size:13px;opacity:.9;margin-top:3px}
+.lvl-hero .xp-track{height:10px;background:rgba(255,255,255,.25);margin-top:12px}
+.lvl-hero .xp-track b{background:#FFC83D}
+.lvl-hero .big{position:absolute;right:14px;top:10px;font-size:64px;font-weight:800;opacity:.18;line-height:1}
+.perks{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.perk{display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.perk i{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:var(--green-soft)}
+.perk.next i{background:#F0F0F3}
+.perk.next{color:var(--ink2)}
+.quest{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F1F1F3}
+.quest:first-of-type{border-top:0}
+.quest .ck{width:24px;height:24px;border-radius:8px;border:2px solid #D7D7DC;flex:none;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800}
+.quest.done .ck{background:var(--green);border-color:var(--green)}
+.quest.done .qt b{text-decoration:line-through;color:var(--ink3)}
+.quest .qt{flex:1}
+.quest .qt b{display:block;font-size:13.5px;font-weight:600}
+.quest .qt small{font-size:12px;color:var(--ink3)}
+.dots{display:flex;gap:6px;margin-top:9px}
+.dots i{flex:1;height:8px;border-radius:4px;background:#ECECEF}
+.dots i.on{background:var(--red)}
+.dots i.fz{background:repeating-linear-gradient(45deg,#BFE3F7 0 4px,#E3F3FC 4px 8px)}
+.statrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:20px;font-weight:800}
+.stat small{font-size:12px;color:var(--ink2)}
+.mrow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid #F1F1F3;font-size:14px;font-weight:600;width:100%}
+.mrow:first-of-type{border-top:0}
+.mrow small{color:var(--ink3);font-weight:500;font-size:12.5px}
+
+/* catalog */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 12px;height:44px;margin:0 16px;box-shadow:var(--shadow);flex:none}
+.search svg{width:18px;height:18px;color:var(--ink3)}
+.search input{flex:1;outline:none;font-size:14.5px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.cat{background:#fff;border-radius:16px;padding:10px 8px;text-align:center;box-shadow:var(--shadow);font-size:12.5px;font-weight:600}
+.cat.on{outline:2px solid var(--red)}
+.cat .e{font-size:26px;display:block;margin-bottom:3px}
+.ask{display:flex;align-items:center;gap:10px;background:var(--red-soft);border-radius:16px;padding:10px 12px;font-size:13px;font-weight:600;color:var(--red-d);width:100%;text-align:left}
+.addb{width:30px;height:30px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:17px;display:grid;place-items:center;flex:none}
+
+/* sheets and overlays */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.42);z-index:85;display:none;align-items:flex-end}
+.ov.on{display:flex}
+.sheet{width:100%;max-height:90%;overflow-y:auto;background:#fff;border-radius:28px 28px 0 0;padding:10px 16px 30px;animation:up .22s ease;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.handle{width:40px;height:4px;border-radius:2px;background:#DCDCE0;margin:0 auto 12px}
+.sheet h3{font-size:22px;font-weight:800;margin-bottom:6px}
+.slot{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px;width:100%;text-align:left}
+.slot.on{border-color:var(--green);background:#F6FCF7}
+.slot .rd{width:18px;height:18px;border-radius:50%;border:2px solid #CFCFD5;flex:none;margin-top:2px}
+.slot.on .rd{border:5px solid var(--green)}
+.slot b{display:block;font-size:14px}
+.slot small{display:block;font-size:12px;color:var(--ink2)}
+.slot .p{margin-left:auto;font-weight:800;font-size:14px;white-space:nowrap}
+.slot .em{font-size:24px;flex:none}
+.guar{display:flex;gap:9px;align-items:flex-start;background:var(--green-soft);border-radius:14px;padding:10px 12px;font-size:12.5px;color:#1B5E2E;margin-top:12px}
+.sumline{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.sumline.big{font-size:18px;font-weight:800;padding-top:8px}
+.qrcard{background:linear-gradient(135deg,#35B44A,#1E8A3A);border-radius:24px;padding:18px;color:#fff;text-align:center}
+.qrwhite{width:184px;height:184px;background:#fff;border-radius:18px;padding:12px;margin:12px auto}
+.offline{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.18);border-radius:10px;padding:4px 10px;font-size:12px;font-weight:700}
+.toast{position:absolute;left:50%;top:58px;transform:translate(-50%,-16px);background:rgba(28,28,30,.94);color:#fff;padding:9px 14px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transition:.22s;z-index:95;pointer-events:none;max-width:340px;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.cele{position:absolute;inset:0;z-index:88;background:rgba(20,20,22,.6);display:none;align-items:center;justify-content:center;padding:22px}
+.cele.on{display:flex}
+.cele-box{background:#fff;border-radius:28px;padding:22px 20px 18px;width:100%;text-align:center;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.9)}to{transform:none}}
+.cele-box .big{font-size:52px;line-height:1}
+.cele-box h3{font-size:22px;font-weight:800;margin-top:8px}
+.cele-box p{font-size:13.5px;color:var(--ink2);margin-top:4px}
+.cele-box .xp-track{height:12px;margin:16px 0 6px}
+.cele-box .lines{text-align:left;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.cele-box .lines div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;background:#F7F7F9;border-radius:12px;padding:8px 11px}
+.cele-box .lines b{color:#7A4E00;white-space:nowrap}
+.cele-box .btn-p{display:block;width:100%;margin-top:14px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(900px) rotate(540deg)}}
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <div class="kicker">Референс к хакатону · концепт доставки «ЕдаДома» · декабрь 2026</div>
+  <h1>Строка, холодильник и полоска</h1>
+  <p class="lead">Пересобираем приложение вокруг трёх вещей. <b>Строка</b> — чат с Варей: говоришь «что нужно», в ответ получаешь корзину. <b>Холодильник</b> — что у семьи уже есть дома: туда сами попадают покупки из доставки и магазина, видно сроки и что заканчивается. <b>Полоска</b> — как растёт твоя выгода. Корзина — только промежуточный шаг между запросом и холодильником. Остальное (персональные акции, наклейки, клубы, задания, игры) уходит внутрь: помощник применяет это сам.</p>
+  <div class="facts">
+    <div class="fact"><b>1</b><span>строка вместо главной из десятка блоков: говоришь, что нужно, — получаешь корзину</span></div>
+    <div class="fact"><b>0 ₽</b><span>первый ответ на «что приготовить» — из того, что уже есть дома: польза без покупки строит доверие</span></div>
+    <div class="fact"><b>=</b><span>цена в чате = цена в чеке: скидки применяются сами, активировать ничего не надо</span></div>
+  </div>
+  <div class="callout"><b>Это референс к хакатону.</b> «ЕдаДома» — вымышленная сеть магазинов у дома с доставкой. Цены, уровни, люди и адреса в прототипе демонстрационные, вызовы MCP — имитация. Смотрите, что можно забрать себе и что докрутить: открытые вопросы — в конце страницы.</div>
+  <div class="callout"><b>Как это продавать.</b> Не как редизайн главной, а как продвинутый MCP магазина. У Самоката и ВкусВилла MCP — это ручки для заказа: найти, положить в корзину, оформить. У сети магазинов у дома есть то, чего нет у чистой доставки: холодильник семьи, собранный из покупок в магазине и доставке, выгода программы лояльности, которая применяется сама, и контроль питания. Приложение с Варей — первый клиент этого MCP, следующие — ChatGPT, GigaChat, Алиса и боты. Если в бэкенде уже есть каталог, промо и история чеков, большая часть инструментов — обёртка над тем, что уже работает.</div>
+  <nav class="toc">
+    <a href="#proto">Прототип</a><a href="#mcp">MCP</a><a href="#fridgecore">Холодильник</a><a href="#start">Старт</a><a href="#fridge">Что приготовить</a><a href="#segments">Сегменты</a><a href="#diag">Откуда инсайт</a><a href="#principles">Принципы</a><a href="#progress">Полоска</a><a href="#social">Вместе</a><a href="#refs">Референсы</a><a href="#risks">Риски</a><a href="#metrics">Метрики</a><a href="#open">Открытые вопросы</a>
+  </nav>
+</header>
+
+<!-- ======================= PROTOTYPE ======================= -->
+<section class="wrap" id="proto">
+  <div class="stage">
+    <aside class="steps">
+      <h3>Сценарий демо</h3>
+      <div id="steps"></div>
+      <button class="reset" id="resetBtn">↺ Начать сначала</button>
+      <label class="mcp-tg"><input type="checkbox" id="mcpTg" checked> Показывать вызовы MCP</label>
+    </aside>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;min-width:0">
+      <div class="mobile-steps" id="msteps"></div>
+      <div class="holder" id="holder">
+        <div class="phone" id="phone">
+          <div class="display" id="display">
+            <div class="sbar"><span>9:41</span><span class="r">5G <span class="bat">82</span></span></div>
+            <div class="island"></div>
+
+            <!-- CHAT -->
+            <section class="screen on is-empty" id="s-chat">
+              <div class="chdr">
+                <button class="addr" data-toast="Адрес и время доставки — один тап, без отдельного экрана"><span class="addr-ic">🛵</span><span style="min-width:0"><b>Лесная, 7</b><small>Сегодня · от 40 мин</small></span></button>
+                <button class="hbtn" id="hbtn" data-act="hist"></button>
+                <button class="qrbtn" data-act="qr"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm11-2h2v2h-2zm-3 0h2v4h-2zm3 3h2v2h-2zm2 2h3v3h-3zm-5 1h2v2h-2zm3 0h2v2h-2zm3-6h3v2h-3z"/></svg>Карта</button>
+              </div>
+              <div data-xp></div>
+              <div class="hs chips" id="chips"></div>
+              <div class="feed" id="feed"></div>
+              <button class="cartpill" id="cartpill" data-act="cart"><span class="c" id="cp-n">0</span><span><b id="cp-sum">0 ₽</b><small id="cp-save">выгода 0 ₽</small></span><span class="go">Оформить ›</span></button>
+              <div class="dock">
+                <button class="dk" data-act="cam" title="Фото холодильника, списка или товара"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 4h6l1.5 2H20a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3.5zm3 4a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg></button>
+                <div class="inp"><input id="inp" placeholder="Что нужно?" autocomplete="off"><button class="mic" data-act="mic" title="Голос"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg></button></div>
+                <button class="send" data-act="send"><svg viewBox="0 0 24 24"><path d="M4 12l16-7-4.5 15-3.5-5.5L4 12z" fill="currentColor"/></svg></button>
+              </div>
+            </section>
+
+            <!-- FRIDGE -->
+            <section class="screen" id="s-fridge">
+              <div class="shdr"><h1>Холодильник</h1><span class="avs sm" title="Общий с семьёй"><span style="background:#F0642D">К</span><span style="background:#FF7A1A">М</span><span style="background:#3BA8E0">П</span><span style="background:#8E5BE8">С</span></span></div>
+              <div data-xp></div>
+              <div class="scroll"><div class="pad" id="frbody"></div></div>
+            </section>
+
+            <!-- CATALOG -->
+            <section class="screen" id="s-catalog">
+              <div class="shdr"><h1>Каталог</h1></div>
+              <div data-xp></div>
+              <div style="height:10px;flex:none"></div>
+              <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M16.5 16.5l4 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="csearch" placeholder="Найти товар"></label>
+              <div class="scroll"><div class="pad" id="catbody"></div></div>
+            </section>
+
+            <!-- TOGETHER -->
+            <section class="screen" id="s-together">
+              <div class="shdr"><h1>Вместе</h1></div>
+              <div data-xp></div>
+              <div class="scroll"><div class="pad" id="togbody"></div></div>
+            </section>
+
+            <!-- ME -->
+            <section class="screen" id="s-me">
+              <div class="shdr"><h1>Я</h1><span style="font-size:13px;color:var(--ink2);font-weight:600" id="mename">Костя</span></div>
+              <div class="scroll"><div class="pad" id="mebody"></div></div>
+            </section>
+
+            <nav class="tabbar" id="tabbar">
+              <button class="tab on" data-go="chat"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v6a3.5 3.5 0 0 1-3.5 3.5H11l-4.5 4v-4h0A3.5 3.5 0 0 1 4 12.5z"/></svg>Варя</button>
+              <button class="tab" data-go="fridge"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 2.5h10A2.5 2.5 0 0 1 19.5 5v4.5h-15V5A2.5 2.5 0 0 1 7 2.5zm-2.5 8.5h15V19a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 19z"/><path d="M8 5.2v2.3M8 13.5v3" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>Холодильник</button>
+              <button class="tab" data-go="catalog"><svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2.2"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2.2"/><rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2.2"/></g></svg>Каталог</button>
+              <button class="tab" data-go="together"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="8.5" cy="8" r="3.4"/><circle cx="16.5" cy="9" r="2.8"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6z"/><path d="M15.5 19.5c0-1.9-.6-3.5-1.7-4.6.8-.4 1.7-.6 2.7-.6 2.8 0 5 1.9 5 5.2z"/></g></svg>Вместе</button>
+              <button class="tab" data-go="me"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M4 20.5c0-4.2 3.6-6.8 8-6.8s8 2.6 8 6.8z"/></g></svg>Я</button>
+            </nav>
+
+            <div class="onb" id="onb"></div>
+            <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+            <div class="cele" id="cele"><div class="confetti" id="confetti"></div><div class="cele-box" id="celebox"></div></div>
+            <div class="toast" id="toast"></div>
+            <div class="homebar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="notes">
+      <h3>Что здесь важно</h3>
+      <div class="note-card" id="note"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= MCP ======================= -->
+<section class="wrap block" id="mcp">
+  <h2>Продвинутый MCP: на чём всё держится</h2>
+  <p class="sub">Всё, что Варя делает в прототипе, — это вызовы инструментов MCP. Под каждым её ответом серой строкой видна цепочка вызовов (переключатель слева от телефона). Один и тот же MCP обслуживает и приложение, и внешних ИИ-агентов, поэтому концепт можно продавать как платформу, а не как экран.</p>
+  <div class="grid2">
+    <div class="card"><h3>Что есть у других: ручки для заказа</h3><p><a href="https://kod.ru/samokat-mcp-server-ii-agenty" target="_blank" rel="noopener">Самокат</a> в ноябре 2026 запустил MCP-сервер: агент ищет товары, собирает корзину и оформляет заказ. У ВкусВилла MCP собирает корзину и отдаёт ссылку на неё. Это полезно, но это тот же каталог, только без экрана.</p></div>
+    <div class="card"><h3>Что добавляет магазин у дома</h3><ul><li><b>Холодильник семьи</b> — из чеков по карте лояльности и заказов доставки, со сроками и расходом</li><li><b>Выгода по умолчанию</b> — персональные акции и уровень в программе лояльности применяются сами</li><li><b>Контроль питания</b> — КБЖУ семьи по составу купленного и цели</li><li><b>Семья и компании</b> — общий холодильник, кошелёк подростка, общие корзины</li></ul></div>
+  </div>
+  <div class="tbl-wrap" style="margin-top:12px"><table class="tbl">
+    <tr><th>Инструмент</th><th>Что делает</th><th>Откуда данные</th><th>Оценка</th><th>Где в прототипе</th></tr>
+    <tr><td class="tool">catalog.search · catalog.alternatives</td><td>Товары, цены, наличие, аналоги дешевле</td><td>Каталог и остатки магазина или даркстора</td><td><span class="tag g">обёртка</span></td><td>Любой запрос, «дешевле»</td></tr>
+    <tr><td class="tool">cart.build · cart.update · order.create</td><td>Собрать корзину из намерения, поправить, оформить</td><td>Бэк корзины и заказа</td><td><span class="tag g">обёртка</span></td><td>Карточки-корзины, оформление</td></tr>
+    <tr><td class="tool">promo.apply · promo.personal</td><td>Применить лучшие акции к корзине, объяснить выгоду</td><td>Промо-движок, персональные акции</td><td><span class="tag g">обёртка</span></td><td>«Акций применено сами»</td></tr>
+    <tr><td class="tool">loyalty.level · loyalty.quests · loyalty.accrue</td><td>Баллы, уровень, задания, начисления</td><td>Программа лояльности, аккаунт</td><td><span class="tag y">обёртка + уровни</span></td><td>Полоска, «Я»</td></tr>
+    <tr><td class="tool">purchases.history</td><td>Покупки офлайн и онлайн за период</td><td>Чеки по карте лояльности, заказы доставки</td><td><span class="tag g">обёртка</span></td><td>«Как обычно», сверка галочками</td></tr>
+    <tr><td class="tool">fridge.get · fridge.expiring · fridge.running_low · fridge.update</td><td>Что дома, что портится, что заканчивается; поправки семьи</td><td>Агрегат над историей покупок + сроки со сборки + отметки</td><td><span class="tag r">новый слой</span></td><td>Вкладка «Холодильник», «Что приготовить», «Дозаказать»</td></tr>
+    <tr><td class="tool">nutrition.summary · nutrition.targets</td><td>КБЖУ семьи за неделю, отклонения от целей</td><td>Состав и КБЖУ из карточек товаров × холодильник</td><td><span class="tag r">новый слой</span></td><td>Карточка «Питание семьи»</td></tr>
+    <tr><td class="tool">recipes.suggest · recipes.plan</td><td>Рецепт или меню из того, что есть, и что докупить</td><td>База рецептов + холодильник + каталог</td><td><span class="tag y">частично</span></td><td>Ужин, план на 4 дня, фото</td></tr>
+    <tr><td class="tool">vision.recognize · fridge.sync</td><td>Распознать фото холодильника, списка, товара</td><td>Мультимодальная модель + каталог</td><td><span class="tag r">новый слой</span></td><td>Камера в строке ввода</td></tr>
+    <tr><td class="tool">household.* · shared_cart.create · split.pay</td><td>Семья, кошелёк подростка, общая корзина, доли оплаты</td><td>Аккаунт, платёжный контур</td><td><span class="tag r">новый слой</span></td><td>«Вместе», подросток</td></tr>
+    <tr><td class="tool">delivery.slots</td><td>Слоты, в том числе соседский</td><td>Логистика доставки</td><td><span class="tag y">обёртка + соседи</span></td><td>Корзина</td></tr>
+  </table></div>
+  <p style="font-size:13px;color:var(--ink3);margin-top:8px">«Оценка» — гипотеза о том, что у сети магазинов обычно уже есть в бэкенде, а что придётся строить с нуля. В реальной компании её проверяют с командами каталога, промо, лояльности и доставки.</p>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><span class="num">1</span><h3>Ручки для заказа + выгода</h3><p>Паритет с Самокатом, но корзина сразу с персональными акциями. Клиенты: Варя в приложении и внешние агенты.</p></div>
+    <div class="card"><span class="num">2</span><h3>История и холодильник</h3><p>purchases.history и fridge.* — то, чего ни у кого нет: офлайн-покупки по карте делают холодильник точным с первого дня.</p></div>
+    <div class="card"><span class="num">3</span><h3>Питание и семья</h3><p>nutrition.*, household.*, общие корзины. Здесь появляется «полный контроль питания» семьи и новые сценарии для подростков и родителей.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Кто подключается</h3><p>Варя в приложении ЕдаДома — первый клиент. Дальше — ChatGPT, GigaChat, Алиса, Telegram- и Max-боты, умные колонки. Каждый внешний агент приводит заказы, а данные и выгода остаются у ЕдаДома.</p></div>
+    <div class="card"><h3>Правила для внешних агентов</h3><p>Вход через аккаунт ЕдаДома с согласием на конкретные данные (холодильник, питание, история). Оплату подтверждает человек. Лимиты на заказы, никаких персональных данных семьи в ответах без согласия. Возрастные ограничения — на уровне инструментов, а не агента.</p></div>
+  </div>
+</section>
+
+<!-- ======================= FRIDGE CORE ======================= -->
+<section class="wrap block" id="fridgecore">
+  <h2>Холодильник — центр концепта</h2>
+  <p class="sub">Корзина — это то, что едет к вам сейчас. Холодильник — то, что у семьи уже есть дома. Покупки из доставки и из магазина по карте попадают туда сами, а приложение помогает следить, что портится, что заканчивается и что дозаказать. Варя отвечает, глядя в холодильник, а не только в каталог: не предлагает купить то, что есть, и начинает с того, что скоро испортится.</p>
+  <div class="flow">
+    <div class="card"><span class="num">1</span><h3>Запрос</h3><p>Варя, каталог или «дозаказать» из холодильника</p></div><div class="arrow">→</div>
+    <div class="card"><span class="num">2</span><h3>Корзина</h3><p>Промежуточный шаг: что везём сейчас. Цена в чате = цена в чеке</p></div><div class="arrow">→</div>
+    <div class="card"><span class="num">3</span><h3>Доставка или магазин</h3><p>Курьер привёз или покупка по карте клуба ЕдаДома на кассе</p></div><div class="arrow">→</div>
+    <div class="card"><span class="num g">4</span><h3>Холодильник</h3><p>Общий для семьи: что есть, сроки, остатки, кто купил</p></div><div class="arrow">→</div>
+    <div class="card"><span class="num y">5</span><h3>Сигналы</h3><p>«Скоро испортится» → что приготовить. «Заканчивается» → снова в корзину</p></div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>Как наполняется</h3><ul><li>Доставка — сама; сроки берём со сборки заказа, где они есть</li><li>Магазин — по чеку карты клуба ЕдаДома; срок типичный для категории</li><li>Фото холодильника — сверка и добавление</li><li>Голосом или руками — «купил молоко на рынке»</li></ul></div>
+    <div class="card"><h3>Что показывает</h3><ul><li>В пути: что едет и когда станет «домом»</li><li>Скоро испортится — с кнопкой «что приготовить»</li><li>Заканчивается — по обычному расходу семьи, с кнопкой «дозаказать»</li><li>Есть дома — по категориям, кто и где купил</li></ul></div>
+    <div class="card"><h3>Как не врать</h3><ul><li>Оценки помечаем «≈», точные сроки — без значка</li><li>«Закончилось» — один тап любому в семье</li><li>Сверка — первая карточка в холодильнике и кнопка «Сфоткать холодильник» на главной: по фото или галочками по истории покупок, раз в неделю, 20 секунд</li><li>Варя учится на поправках: расход у каждой семьи свой</li></ul></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Зачем человеку</h3><p>Не держать в голове, что дома, не покупать второй раз то, что уже есть, меньше выбрасывать. Вся семья видит одно и то же: «молоко кончилось» отметил один — увидели все.</p></div>
+    <div class="card"><h3>Зачем бизнесу</h3><p>Повод открывать приложение между заказами. Дозаказ из «заканчивается» — предсказуемые повторные заказы, это прямо north star. Данные о расходе домохозяйства точнее чеков: персональные акции и ассортимент становятся точнее. Меньше выброшенной еды — сильная ESG-история для компании.</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Контроль питания</h3><p>Раз холодильник и история покупок знают, что ест семья, Варя считает КБЖУ за неделю по составу купленного и подсказывает: «белка мало, сахара много — добавить рыбы и овощей в дозаказ?». Цели задаёт человек: ПП, спорт, детское питание. Варя подсказывает, а не запрещает.</p></div>
+  <div class="card" style="margin-top:12px"><h3>Как холодильник связан с полоской и «Вместе»</h3><p>«Приготовить из того, что скоро испортится» — задание недели и +50 XP за спасённые продукты: игровой слой поощряет не покупать больше, а не выбрасывать. Холодильник общий для семьи, включая подростка; поверх него работают семейный список и общая полоска уровня.</p></div>
+</section>
+
+<!-- ======================= START ======================= -->
+<section class="wrap block" id="start">
+  <h2>Старт: откуда начинается чат</h2>
+  <p class="sub">Главная — это не лента сообщений, а чистый лист, который каждый раз приглашает начать разговор. Путь к нему — два экрана онбординга, без анкет и обучающих слайдов.</p>
+  <div class="flow">
+    <div class="card"><span class="num">1</span><h3>Знакомство с Варей</h3><p>Кто она и что умеет — в трёх строках: пиши или говори, сфоткай холодильник, скидки сама. Вход по номеру телефона.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><span class="num">2</span><h3>Нашли карту клуба ЕдаДома</h3><p>Покупки в магазине за 3 месяца засчитываем в уровень — новичок сразу на 2-м, а не на нуле. Последние покупки сразу появляются в холодильнике. Вопрос «для кого чаще покупаете?» с ответом, предвыбранным по покупкам.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><span class="num">3</span><h3>Чистая главная</h3><p>Приветствие, блок холодильника («дома 22 продукта, 3 скоро испортятся, 4 заканчиваются» с кнопками «Что приготовить», «Дозаказать» и «Сфоткать холодильник» — проверить, всё ли актуально), 4 сценария под человека, строка с камерой и голосом.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><span class="num">4</span><h3>Чат оживает</h3><p>Тап по плитке или первый запрос — плитки уходят, сверху появляются чипсы сценариев, ответы идут карточками-корзинами.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="card"><h3>Каждый вход — с чистого листа</h3><p>Как новый чат в ChatGPT: главная открывается пустой, прошлые разговоры — в истории (часы в шапке). Корзина живёт отдельно и не сбрасывается. Кнопка «Новый разговор» возвращает чистый экран.</p></div>
+    <div class="card"><h3>Плитки меняются по контексту</h3><p>Пятница вечером — «на выходные». Есть незакрытая корзина — «продолжить: 6 товаров». Три недели без заказа — «как обычно». В холодильнике заканчиваются молоко и хлеб — «дозаказать?». Сезон — «новогодний стол». Не больше четырёх плиток.</p></div>
+    <div class="card"><h3>Чего на старте нет</h3><p>Баннеров, игр, ленты товаров, списка «акции для вас», кружков-сторис. Всё это либо внутри ответов Вари, либо в «Я» и «Вместе», либо по запросу в чате.</p></div>
+  </div>
+</section>
+
+<!-- ======================= FRIDGE ======================= -->
+<section class="wrap block" id="fridge">
+  <h2>Что приготовить: из холодильника или по фото</h2>
+  <p class="sub">Витринный сценарий: самый короткий путь от «не знаю, чего хочу» к корзине. Если холодильник ведётся, Варя просто смотрит в него и начинает с того, что скоро испортится. Если нет или хочется сверить — можно сфоткать полку или отметить галочками, что осталось из последних покупок. Ответ — не один рецепт, а лестница из трёх вариантов.</p>
+  <div class="grid3">
+    <div class="card"><span class="num g">1</span><h3>Из того, что есть — 0 ₽</h3><p>«Из яиц, сыра и помидоров — омлет за 10 минут». Польза без покупки строит доверие: Варя не пытается продать в каждом ответе.</p></div>
+    <div class="card"><span class="num y">2</span><h3>Докупить 2–3 продукта</h3><p>«Если докупить муку и молоко — блины на завтрак для всей семьи, 168 ₽». Яйца и масло уже есть — их в корзине нет.</p></div>
+    <div class="card"><span class="num">3</span><h3>Запасов мало — план на N дней</h3><p>«Еды на один день. Соберу завтраки и ужины на 4 дня». Здесь растёт чек, но честно: в корзине только недостающее (в прототипе ≈1 800 ₽), видно, что учтено из холодильника.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Тонкости</h3><ul>
+      <li>Распознанное показываем списком; в чём не уверена — помечаем и переспрашиваем, а не угадываем</li>
+      <li>Сроки годности по фото не определяем и не обещаем</li>
+      <li>Фото не храним дольше сессии, о чём говорим прямо в ответе</li>
+      <li>Камера в строке ввода открывает три режима: холодильник, список или чек, товар («найди такой же или дешевле»)</li>
+    </ul></div>
+    <div class="card"><h3>Почему это витрина</h3><p>Поиск по фото уже есть у Walmart, но «что приготовить из холодильника» с лестницей «0 ₽ → докупить → план» — сценарий, который хорошо объясняет весь концепт за 10 секунд: Варя видит, что у тебя есть, и экономит. Его стоит делать первым роликом в маркетинге и отдельной метрикой: доля сессий с фото и конверсия фото → корзина.</p></div>
+  </div>
+</section>
+
+<!-- ======================= SEGMENTS ======================= -->
+<section class="wrap block" id="segments">
+  <h2>Один концепт, разные сценарии</h2>
+  <p class="sub">Массовый покупатель и подростки не требуют двух приложений. Чат, полоска, уровни, правила и корзина — общие. Меняются плитки на главной, примеры, тон Вари и способ оплаты. В прототипе это видно на шаге «Подросток».</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>Сегмент</th><th>Как узнаём</th><th>Плитки на главной</th><th>Оплата и ограничения</th><th>Тон</th></tr>
+    <tr><td>Для семьи</td><td>По покупкам: объём, детские товары, частота. Подтверждаем вопросом в онбординге</td><td>Как обычно · Ужин на 4 до 4 000 ₽ · Шашлыки на 6 · Меню на неделю</td><td>Своя карта; семейный список и общая полоска</td><td>Спокойно, по делу</td></tr>
+    <tr><td>Для себя</td><td>Маленькие чеки, готовая еда, вечерние заказы</td><td>Как обычно · Паста за 25 минут · Вечер с фильмом · Сырники на завтрак</td><td>Своя карта</td><td>Коротко</td></tr>
+    <tr><td>Подросток 14–17</td><td>Возраст в аккаунте или вопрос в онбординге</td><td>Перекус после школы до 300 ₽ · Собираемся у друга — скинемся · Завтрак за 5 минут · Мой лимит</td><td>Семейный кошелёк: лимит от родителя, заказы дороже 500 ₽ подтверждает родитель. 18+ и энергетики недоступны</td><td>На «ты», без кринжа</td></tr>
+  </table></div>
+  <div class="card" style="margin-top:12px"><h3>Правило</h3><p>Сегмент — это подсказка, а не клетка: его видно и можно поменять в «Я», а Варя понимает любой запрос независимо от того, какие плитки показаны. Подросток связан с семьёй: видит общий холодильник, его покупки идут в семейную полоску, а лимит и подтверждения живут на вкладке «Вместе» у родителя.</p></div>
+</section>
+
+<!-- ======================= INSIGHT ======================= -->
+<section class="wrap block" id="diag">
+  <h2>Откуда инсайт</h2>
+  <p class="sub">Концепт вырос не из технологии, а из разбора главной типичного приложения ритейлера и сотен отзывов в сторах. Сам разбор здесь не публикуем — это данные конкретной компании, — но ход мысли легко повторить.</p>
+  <div class="grid3">
+    <div class="card"><span class="num">1</span><h3>Главная перегружена</h3><p>Десяток блоков: карусель карт, баннеры, кружки-сторис, акции, «Вы покупали», задания, клубы. Человек сам обслуживает программу лояльности: выбирает категории, активирует акции, копит наклейки.</p></div>
+    <div class="card"><span class="num">2</span><h3>Механик много, и у каждой свой вход</h3><p>Баллы, любимые категории, персональные акции, наклейки, задания, клубы, игры, кешбэк. Проблема не в нехватке механик, а в том, что их восемь и каждую надо искать отдельно.</p></div>
+    <div class="card"><span class="num">3</span><h3>Скидкам не верят</h3><p>Частая жалоба в отзывах: рекламируют скидку, а при оплате цена полная. Отсюда главное обещание концепта: <b>цена в чате = цена в чеке</b>.</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Повторите сами</h3><p>Запишите на видео главную 2–3 приложений доставки и посчитайте блоки и механики выгоды. Выгрузите отзывы из сторов, разметьте темы — руками или с LLM и проверкой согласия разметчиков, как на лекции, — и найдите одну жалобу, которую ваш продукт снимает целиком. Это и будет ваш блок «Проблема».</p></div>
+</section>
+
+<!-- ======================= PRINCIPLES ======================= -->
+<section class="wrap block" id="principles">
+  <h2>Семь принципов</h2>
+  <p class="sub">По ним можно проверять любое решение: если фича не укладывается в принципы, ей место в чате по запросу, а не на экране.</p>
+  <div class="grid3">
+    <div class="card"><span class="num">1</span><h3>Одна строка на всё</h3><p>Текст, голос, фото холодильника, списка или товара, ссылка на рецепт. Главная каждый раз начинается с чистого листа с плитками под человека.</p></div>
+    <div class="card"><span class="num">2</span><h3>Ответ — это корзина, а не текст</h3><p>Варя отвечает карточкой: товары с «+/−», «дешевле», итог, выгода, XP. Цены и наличие приходят из каталога и промо-движка, модель их не придумывает.</p></div>
+    <div class="card"><span class="num">3</span><h3>Холодильник знает, что дома</h3><p>Покупки сами попадают в общий семейный холодильник. Варя отвечает с оглядкой на него: не предлагает купить то, что есть, начинает с того, что портится, и сама подсказывает, что заканчивается.</p></div>
+    <div class="card"><span class="num">4</span><h3>Выгода по умолчанию</h3><p>Ничего не надо активировать. Варя применяет акции сама и объясняет, что сработало. Если на сборке цена изменилась, разницу возвращаем баллами.</p></div>
+    <div class="card"><span class="num">5</span><h3>Одна полоска прогресса</h3><p>Баллы — это деньги, их тратят. Уровень — это статус, он не тратится. Полоска видна в шапке каждого экрана, в корзине, после заказа и на кассе.</p></div>
+    <div class="card"><span class="num">6</span><h3>Вместе — значит полезно</h3><p>Семья с общим списком, скинуться с друзьями по ссылке, заказать родителям, общий слот с соседями. Ленты ради ленты нет.</p></div>
+    <div class="card"><span class="num">7</span><h3>Честная игра</h3><p>Без лотерей и лутбоксов, без таймеров «осталось 3 часа», не больше 3 заданий. Серии недельные: продукты покупают раз в неделю. Алкоголь и энергетики Варя не продвигает.</p></div>
+  </div>
+</section>
+
+<!-- ======================= PROGRESS ======================= -->
+<section class="wrap block" id="progress">
+  <h2>Полоска прогресса: как устроена</h2>
+  <p class="sub">Это одна шкала уровня вместо восьми механик. Она растёт от покупок в магазине и доставке, от заданий и семьи. Каждый новый уровень даёт конкретную привилегию, а не значок. Пороги условные, их нужно считать на реальных распределениях трат.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>Уровень</th><th>Порог за сезон (месяц)</th><th>Что даёт</th></tr>
+    <tr><td>1 · Новичок</td><td>0</td><td>Баллы за покупки, Варя применяет все ваши акции</td></tr>
+    <tr><td>2 · Свой</td><td>1 000 XP</td><td>3 любимые категории с кешбэком · доставка 0 ₽ от 1 500 ₽</td></tr>
+    <tr><td>3 · Постоянный</td><td>2 000 XP</td><td>5 любимых категорий до 30% · доставка 0 ₽ от 1 000 ₽ · приоритетные слоты</td></tr>
+    <tr><td>4 · Почётный</td><td>3 500 XP</td><td>Доставка 0 ₽ всегда · ранний доступ к сезонным акциям</td></tr>
+    <tr><td>5 · Легенда района</td><td>5 500 XP</td><td>Подарок месяца · двойные баллы по выходным</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Откуда XP</h3><ul>
+      <li>Покупки: 1 XP за 10 ₽, <b>и в магазине, и в доставке</b>. Офлайн тоже считается, иначе полоска врёт</li>
+      <li>Задания недели: 50–150 XP, не больше 3 одновременно</li>
+      <li>Спасённые продукты: приготовили из того, что скоро испортится, — +50 XP</li>
+      <li>Семья: покупки всех участников, включая подростка, идут в одну полоску</li>
+      <li>Ваши корзины, которые повторили другие: +30 XP за повтор, до 300 в месяц</li>
+      <li>Общая цель района: бонус всем участникам, если цель собрана</li>
+    </ul></div>
+    <div class="card"><h3>Правила, чтобы не раздражало</h3><ul>
+      <li>Сезон — месяц. Уровень сохраняется на следующий месяц, если набрали 70% порога</li>
+      <li>Новичок стартует не с нуля: засчитываем покупки по карте за 3 месяца (эффект форы)</li>
+      <li>XP виден до оформления, а за 10–15% до цели Варя подсказывает, чем её закрыть (эффект близкой цели)</li>
+      <li>Не больше одного пуша о прогрессе в неделю</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ======================= SOCIAL ======================= -->
+<section class="wrap block" id="social">
+  <h2>Вместе: с кем ещё собирать корзину</h2>
+  <p class="sub">Доставка домой — база. Сверху — сценарии, где корзину собирают несколько человек или для другого человека. Продукты покупают домохозяйствами и компаниями, поэтому здесь больше пользы, чем в ленте и лайках. Всё ниже есть в прототипе на вкладке «Вместе».</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <tr><th>Механика</th><th>Зачем человеку</th><th>Зачем бизнесу</th><th>Риск</th><th>Вердикт</th></tr>
+    <tr><td>Семья: общий холодильник, список и полоска</td><td>Видеть, что уже есть дома, не дублировать покупки, не пересылать списки в мессенджере</td><td>Частота, удержание всего домохозяйства, естественные приглашения</td><td>Приватность внутри семьи. Нужны настройки видимости</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td>Скинуться с друзьями (общая корзина по ссылке)</td><td>Дача, вечеринка, офис: каждый добавляет своё, Варя делит чек, приезжает одна доставка</td><td>Большие корзины; каждый участник ставит приложение по ссылке — канал привлечения</td><td>Сплит оплаты: кто-то не заплатил. Заказ уходит, когда оплачены все доли или организатор доплатил</td><td><span class="tag g">MVP</span></td></tr>
+    <tr><td>Заказать родителям («Забота»)</td><td>Привезти маме её обычную корзину по её покупкам, оплатить самому, можно регулярно</td><td>Новые адреса и аудитория 60+, которая сама приложением не пользуется</td><td>Согласие родителя на доступ к его покупкам в аккаунте</td><td><span class="tag y">Пилот</span></td></tr>
+    <tr><td>Подросток в семейном кошельке</td><td>Ребёнок заказывает сам, родитель задаёт лимит и подтверждает дорогое</td><td>Ранняя привычка к приложению, семья как единица</td><td>Возрастные ограничения: 18+ и энергетики блокируются на уровне каталога</td><td><span class="tag y">Вместе с подростковыми сценариями</span></td></tr>
+    <tr><td>Соседский слот</td><td>Доставка 0 ₽, если соседи заказали на то же время</td><td>Плотнее маршрут, дешевле последняя миля. Логика Pinduoduo «вдвоём дешевле»</td><td>Нужна плотность заказов. Показываем только число соседей, без имён</td><td><span class="tag y">Пилот в 2–3 районах</span></td></tr>
+    <tr><td>Корзины людей</td><td>Готовые решения: «шашлыки на 6», «новогодний стол»</td><td>Контент для Вари, ссылки на корзины расходятся по мессенджерам</td><td>Модерация, накрутка повторов</td><td><span class="tag y">После MVP</span></td></tr>
+    <tr><td>Варя в групповом чате (Telegram, Max)</td><td>«Я возьму чипсы» в чате друзей — и это уже в общей корзине</td><td>Заказы там, где люди и так договариваются</td><td>Зависит от API мессенджеров и приватности переписки</td><td><span class="tag n">Идея</span></td></tr>
+    <tr><td>Цель района («Корзина доброты»)</td><td>Доброе дело в один тап и видимый общий результат</td><td>Лояльность бренду, ESG</td><td>Бонус всем за общую цель, а не за каждый рубль</td><td><span class="tag g">Сезонно</span></td></tr>
+    <tr><td>Лига района</td><td>Соревнование, статус</td><td>Вовлечение молодой аудитории</td><td>Давит на траты. Только экономия и серии, без сумм чеков, по желанию</td><td><span class="tag n">Опция</span></td></tr>
+  </table></div>
+</section>
+
+<!-- ======================= REFERENCES ======================= -->
+<section class="wrap block refs" id="refs">
+  <h2>Референсы</h2>
+  <p class="sub">Что уже сделали другие и какой вывод из этого для ЕдаДома. Цифры компаний — их собственные заявления, независимой проверки почти нет.</p>
+  <div class="grid3">
+    <div class="card"><h3><a href="https://www.eweek.com/news/walmart-ai-chatbot-sparky-boosts-sales/" target="_blank" rel="noopener">Walmart · Sparky</a></h3><p>Ассистентом пользовалась примерно половина пользователей приложения. По словам CFO, их заказы примерно на 35% больше. Добавили голос и поиск по фото.</p><div class="lesson">Ассистент окупается, когда разговор заканчивается корзиной</div></div>
+    <div class="card"><h3><a href="https://www.modernretail.co/technology/amazon-says-its-ai-shopping-assistant-is-gaining-traction-with-rufus-users-up-115/" target="_blank" rel="noopener">Amazon · Rufus → Alexa for Shopping</a></h3><p>300 млн пользователей в 2025-м и около $12 млрд дополнительных продаж (оценка самой Amazon). MAU +115% г/г в I квартале 2026. Конверсия «+60%» — корреляция: ассистентом пользуются те, кто и так готов купить.</p><div class="lesson">Мерить эффект только через A/B, а не «пользователи vs непользователи»</div></div>
+    <div class="card"><h3><a href="https://www.techradar.com/ai-platforms-assistants/chatgpt/instacart-brings-instant-checkout-to-chatgpt" target="_blank" rel="noopener">Instacart · Ask Instacart и приложение в ChatGPT</a></h3><p>AI-поиск в приложении с 2023 года. В декабре 2025 вышло приложение внутри ChatGPT с оплатой прямо в чате.</p><div class="lesson">Заказы через внешних агентов уже реальность, нужен открытый API каталога и промо</div></div>
+    <div class="card"><h3><a href="https://www.retail.ru/news/samokat-rossiyane-vsye-chashche-sprashivayut-u-ii-chto-prigotovit-na-uzhin-16-iyunya-2026-278907/" target="_blank" rel="noopener">Самокат · «Вау-поиск»</a> и <a href="https://kod.ru/samokat-mcp-server-ii-agenty" target="_blank" rel="noopener">MCP-сервер</a></h3><p>7% запросов — рецепты, каждый десятый — готовые решения («снеки под фильм», «корзина на день рождения»), треть запросов приходится на 17:00–22:00, доля возвращающихся 35%. В ноябре 2026 запустили заказ через ИИ-агентов.</p><div class="lesson">Плитки-сценарии: ужин, праздник, «под фильм»</div></div>
+    <div class="card"><h3><a href="https://new-retail.ru/novosti/retail/v_yandeks_lavke_poyavilsya_ii_assistent_dlya_pokupateley/" target="_blank" rel="noopener">Яндекс Лавка</a> · <a href="https://oborot.ru/news/magnit-zapustil-ii-assistenta-medzhik-v-mobilnom-prilozhenii-dlya-pokupatelej-chto-on-uzhe-umeet-i-chemu-ego-uchat-i260493.html" target="_blank" rel="noopener">Магнит · «Мэджик»</a></h3><p>У Лавки ассистент на YandexGPT 5 Pro, а заказ через Алису собирает корзину, которую проверяешь в приложении. Мэджик помогает выбирать товары и искать скидки, пока доступен части пользователей.</p><div class="lesson">У всех ассистент — это кнопка сбоку. Сделать его главной — способ выделиться</div></div>
+    <div class="card"><h3><a href="https://appleinsider.ru/news/pyaterochka-predstavila-sobstvennogo-ii-pomoshhnika-galya-gpt-zachem-on-nuzhen-i-chto-umeet.html" target="_blank" rel="noopener">Пятёрочка · ГаляGPT</a></h3><p>Показали в декабре 2025: кнопка «Спросить Галю GPT», ограниченный доступ. X5 Digital <a href="https://hi-tech.mail.ru/news/140762-pyaterochka-podala-zayavku-na-registraciyu-tovarnogo-znaka-galyagpt/" target="_blank" rel="noopener">подала заявку на товарный знак</a>.</p><div class="lesson">Ассистента с именем запоминают лучше безликого «помощника», но и здесь он пока кнопка сбоку</div></div>
+    <div class="card"><h3><a href="https://foodanddrink.scotsman.com/food/lidl-plus-app-offering-money-off-shopping-sky-tv-and-cinema-tickets/" target="_blank" rel="noopener">Lidl Plus</a></h3><p>Купоны, скретч-карта за каждую покупку, бонусные купоны за достижение суммы покупок, сейчас ещё баллы и мини-игры. Скретч-призы в отзывах ругают как мелкие.</p><div class="lesson">Прогресс к сумме у дискаунтера работает, а лотереи — сомнительная ценность</div></div>
+    <div class="card"><h3><a href="https://blog.ycombinator.com/pinduoduo-and-the-rise-of-social-e-commerce/" target="_blank" rel="noopener">Pinduoduo · командная покупка</a></h3><p>Два человека за 24 часа получают цену ниже, а приглашения идут через WeChat. На этом построен ранний рост.</p><div class="lesson">Соседский слот и общая корзина по ссылке — без обязательных приглашений</div></div>
+    <div class="card"><h3><a href="https://www.lennysnewsletter.com/p/behind-the-product-duolingo-streaks" target="_blank" rel="noopener">Duolingo · серии и лиги</a></h3><p>По словам бывшего продакта, одно из обновлений геймификации не дало ничего ни в удержании, ни в DAU. Удержание хрупкое в первые 7 дней. «Заморозка» серии помогает не бросать после пропуска.</p><div class="lesson">Геймификацию проверяем A/B, серии — недельные, с заморозкой</div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>Поведенческая база</h3><p><b>Эффект близкой цели</b> (Kivetz, Urminsky, Zheng, 2006): чем ближе награда, тем чаще покупают. <b>Эффект форы</b> (Nunes, Drèze, 2006): карту лояльности с уже проставленными штампами дозаполняют чаще, чем пустую карту той же длины. Отсюда два решения: новичок в онбординге видит, как его офлайн-покупки заполняют полоску, а за 10–15% до уровня Варя подсказывает, чем закрыть цель.</p></div>
+</section>
+
+<!-- ======================= RISKS ======================= -->
+<section class="wrap block" id="risks">
+  <h2>Риски и ограничения</h2>
+  <p class="sub">Главный вопрос, который зададут первым: «а если я просто хочу молоко?» На него отвечает плитка «Как обычно» на чистой главной и каталог, который никуда не делся.</p>
+  <div class="grid2">
+    <div class="card"><h3>Чат медленнее для рутины</h3><p>«Как обычно» первой плиткой, «Повторить» в один тап, голос и фото списка. Каталог и поиск остаются отдельной вкладкой. Метрика — время до корзины, сравнить с текущим приложением.</p></div>
+    <div class="card"><h3>Галлюцинации цены и наличия</h3><p>Модель не пишет цены: она вызывает каталог и промо-движок, а карточку рисует интерфейс по данным. Обещание «цена в чате = цена в чеке» проверяемо: расхождения — отдельная метрика, цель 0.</p></div>
+    <div class="card"><h3>Ошибки распознавания фото</h3><p>Показываем, что распознали, неуверенное помечаем и переспрашиваем. Лестница ответов не зависит от одной позиции: если «томатная паста» оказалась аджикой, рецепт перестраивается.</p></div>
+    <div class="card"><h3>Холодильник врёт</h3><p>Главный риск концепта: если в приложении «есть молоко», а дома нет, доверие падает. Поэтому оценки помечены, «закончилось» — один тап, есть сверка галочками и по фото, а Варя учится на поправках. Точность — отдельная guardrail-метрика: доля исправлений.</p></div>
+    <div class="card"><h3>Аудитория 45+ и «не люблю переписываться»</h3><p>Плитки и кнопки вместо набора текста, голос, крупный шрифт, каталог. В A/B смотреть эффект отдельно по возрастным когортам.</p></div>
+    <div class="card"><h3>Растёт стоимость промо</h3><p>Если акции применяются сами, ими пользуется больше людей. Применять только бюджетированные персональные акции, следить за промо-расходом на заказ (guardrail).</p></div>
+    <div class="card"><h3>Регуляторика</h3><p>Алкоголь и табак Варя не рекомендует и не продвигает. С 1 марта 2025 продажа энергетиков несовершеннолетним запрещена (<a href="https://www.rbc.ru/life/news/67c013b49a794752527ad3f3" target="_blank" rel="noopener">304-ФЗ</a>), поэтому в подростковых сценариях их нет. Семья, родители и соседи — только с согласия, соседям показываем лишь счётчик.</p></div>
+    <div class="card"><h3>Стоимость и скорость LLM</h3><p>Кэшировать типовые сценарии («как обычно», «ужин на 4»). Разбор намерения — маленькой моделью, большая — только для рецептов, меню и фото. Следить за p95 задержки и стоимостью LLM на заказ.</p></div>
+  </div>
+</section>
+
+<!-- ======================= METRICS ======================= -->
+<section class="wrap block" id="metrics">
+  <h2>Дерево метрик и как проверить</h2>
+  <p class="sub">Формат: north star → primary → input → guardrails.</p>
+  <div class="tree">
+    <div class="card ns"><h3>North star</h3><p>Домохозяйства с ≥2 заказами за 28 дней</p></div>
+    <div class="card"><h3>Primary</h3><ul><li>Установка → 1-й заказ за 7 дней</li><li>2-й заказ за 28 дней</li><li>Время до корзины, сек</li><li>Частота заказов, средний чек</li></ul></div>
+    <div class="card"><h3>Input</h3><ul><li>Доля сессий с запросом к Варе; с какой плитки начали</li><li>Домохозяйства с живым холодильником (сверка за 14 дней)</li><li>Дозаказ из «заканчивается», рецепты из «скоро испортится»</li><li>Сессии с фото и галочками, их конверсия в корзину</li><li>Заказы через внешних агентов по MCP</li><li>Ответ → добавление в корзину (acceptance)</li><li>Правки после ответа: удалили и заменили</li><li>Видели заполнение полоски, выполнили задания</li><li>Общие корзины, заказы родителям, семьи с ≥2 участниками</li></ul></div>
+    <div class="card"><h3>Guardrails</h3><ul><li>Промо-расход на заказ</li><li>Расхождение «чат ↔ чек» (цель 0)</li><li>Замены и возвраты</li><li>Точность холодильника: доля исправлений</li><li>Оценка в сторах, отписки от пушей</li><li>Стоимость LLM и p95 задержки</li><li>0 рекомендаций алкоголя и энергетиков несовершеннолетним</li></ul></div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card"><h3>Порядок проверки</h3><ul>
+      <li><b>1–2 недели.</b> Коридорные тесты этого прототипа, 15–20 человек, пять задач: повторить обычное, ужин на 4 до 4 000 ₽, найти, что скоро испортится, и приготовить из этого, дозаказать то, что заканчивается, показать карту на кассе</li>
+      <li><b>Этап 1.</b> Варя как «умная строка» в текущем приложении: запрос или фото → корзина. Главная не меняется. Меряем acceptance и конверсию в заказ</li>
+      <li><b>Этап 2.</b> A/B на новых установках: онбординг + чистая главная против текущей, 4 недели. Primary — 1-й заказ за 7 дней и 2-й за 28</li>
+      <li><b>Этап 3.</b> Полоска на 10% базы (A/B), потом семья и общие корзины. Соседский слот — гео-пилот, смотрим стоимость доставки на заказ</li>
+    </ul></div>
+    <div class="card"><h3>Почему у сети магазинов есть фора</h3><p>Новичку не нужно ничего рассказывать о себе: два экрана онбординга, его покупки в магазине уже в уровне, а первая плитка на чистой главной — «Как обычно» из офлайн-покупок. Это ведёт к первой пользе доставки — экономии времени и денег. Офлайн-история по карте лояльности — главное преимущество сети с магазинами перед чистыми сервисами доставки: им не с чего начать разговор.</p></div>
+  </div>
+</section>
+
+<!-- ======================= OPEN QUESTIONS ======================= -->
+<section class="wrap block" id="open">
+  <h2>Открытые вопросы</h2>
+  <p class="sub">Это то, что мы не успели решить. Берите любой вопрос в хакатон.</p>
+  <div class="grid2">
+    <div class="card"><h3>Как определяем сегмент без анкеты?</h3><p>Вопрос в онбординге с ответом, предвыбранным по покупкам, — компромисс. Можно ли брать возраст из аккаунта, и что делать, если подросток пользуется родительской картой?</p></div>
+    <div class="card"><h3>«Вместе»: с чего начать?</h3><p>Скинуться с друзьями даёт привлечение и большие корзины, заказ родителям — аудиторию 60+ и регулярность. На MVP хватит сил на одно из двух вместе с семейным списком.</p></div>
+    <div class="card"><h3>Что уже есть в бэкенде?</h3><p>Какие API каталога, промо, лояльности и истории чеков уже работают и можно ли открыть их через MCP с авторизацией пользователя? От этого зависит, сколько займёт первый этап.</p></div>
+    <div class="card"><h3>Знаем ли мы сроки годности?</h3><p>Для доставки срок можно сканировать при сборке — но есть ли это в процессе сборки сейчас? Для покупок в магазине остаются только типичные сроки категории.</p></div>
+    <div class="card"><h3>Сколько сверки люди выдержат?</h3><p>Холодильник без сверки быстро расходится с реальностью. Нужно проверить, будут ли люди раз в неделю отмечать «закончилось», и какой точности хватает, чтобы дозаказ был полезен.</p></div>
+    <div class="card"><h3>Можно ли менять программу лояльности?</h3><p>Или полоска — надстройка поверх существующих баллов? От этого зависит, превращаются ли наклейки и любимые категории в XP или живут рядом.</p></div>
+    <div class="card"><h3>Кто платит за авто-применённые акции?</h3><p>Промо-бюджет категорий и поставщиков. Нужно договориться, какие акции Варя применяет сама, а какие только предлагает.</p></div>
+  </div>
+</section>
+
+<footer class="wrap">Референс к хакатону, а не боевой дизайн. «ЕдаДома» — вымышленная компания. Цены, уровни, XP, люди, адреса, соседи и друзья в прототипе демонстрационные, вызовы MCP — имитация.</footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M12 10v6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+
+/* ---------------- data ---------------- */
+const P={
+ milk:{e:'🥛',n:'Молоко 3,2%',w:'930 мл',p:99,o:119,c:'milk'},
+ bread:{e:'🍞',n:'Хлеб бородинский',w:'300 г',p:49,c:'bakery'},
+ eggs:{e:'🥚',n:'Яйца С1',w:'10 шт',p:109,o:129,c:'milk'},
+ banana:{e:'🍌',n:'Бананы',w:'1 кг',p:139,c:'fruit'},
+ cheese:{e:'🧀',n:'Сыр российский',w:'200 г',p:189,o:229,c:'milk',alt:'cheese_s'},
+ cheese_s:{e:'🧀',n:'Сыр российский «Своя марка»',w:'200 г',p:149,c:'milk'},
+ chicken:{e:'🍗',n:'Филе куриное',w:'700 г',p:279,o:329,c:'meat',alt:'chicken_s'},
+ chicken_s:{e:'🍗',n:'Филе куриное «Своя марка»',w:'700 г',p:229,c:'meat'},
+ buckwheat:{e:'🌾',n:'Гречка',w:'900 г',p:89,c:'grocery'},
+ yogurt:{e:'🥣',n:'Йогурт греческий',w:'4 × 140 г',p:159,o:189,c:'milk'},
+ water:{e:'💧',n:'Вода питьевая',w:'5 л',p:119,c:'drinks'},
+ pasta:{e:'🍝',n:'Паста пенне',w:'450 г',p:79,o:95,c:'grocery',alt:'pasta_s'},
+ pasta_s:{e:'🍝',n:'Паста пенне «Своя марка»',w:'450 г',p:54,c:'grocery'},
+ spinach:{e:'🥬',n:'Шпинат',w:'125 г',p:119,c:'veg'},
+ cream:{e:'🥛',n:'Сливки 20%',w:'200 мл',p:89,c:'milk'},
+ parm:{e:'🧀',n:'Сыр твёрдый тёртый',w:'150 г',p:199,o:239,c:'milk',alt:'parm_s'},
+ parm_s:{e:'🧀',n:'Сыр тёртый «Своя марка»',w:'150 г',p:139,c:'milk'},
+ garlic:{e:'🧄',n:'Чеснок',w:'3 шт',p:39,c:'veg'},
+ cherry:{e:'🍅',n:'Томаты черри',w:'250 г',p:149,o:179,c:'veg'},
+ cucumber:{e:'🥒',n:'Огурцы',w:'500 г',p:119,c:'veg'},
+ oats:{e:'🥣',n:'Овсяные хлопья',w:'400 г',p:69,c:'grocery'},
+ apple:{e:'🍏',n:'Яблоки сезонные',w:'1 кг',p:129,o:149,c:'fruit'},
+ cottage:{e:'🥛',n:'Творог 5%',w:'350 г',p:139,c:'milk'},
+ fish:{e:'🐟',n:'Минтай, филе',w:'500 г',p:249,c:'meat'},
+ rice:{e:'🍚',n:'Рис круглый',w:'900 г',p:99,c:'grocery'},
+ broccoli:{e:'🥦',n:'Брокколи',w:'400 г',p:149,o:169,c:'veg'},
+ shash:{e:'🍢',n:'Шашлык из курицы',w:'1 кг',p:449,o:529,c:'meat'},
+ lavash:{e:'🫓',n:'Лаваш тонкий',w:'3 шт',p:59,c:'bakery'},
+ veggrill:{e:'🫑',n:'Овощи для гриля',w:'800 г',p:199,c:'veg'},
+ coal:{e:'🔥',n:'Уголь древесный',w:'2 кг',p:199,c:'home'},
+ juice:{e:'🧃',n:'Сок яблочный',w:'1 л',p:109,o:129,c:'drinks'},
+ juicesmall:{e:'🧃',n:'Сок яблочный',w:'0,2 л',p:39,c:'drinks'},
+ ketchup:{e:'🥫',n:'Кетчуп',w:'350 г',p:89,c:'grocery'},
+ puree:{e:'🍐',n:'Пюре фруктовое детское',w:'90 г',p:49,c:'kids'},
+ syrok:{e:'🧁',n:'Сырок детский',w:'4 × 40 г',p:119,o:139,c:'kids'},
+ kidcookie:{e:'🍪',n:'Печенье детское',w:'200 г',p:89,c:'kids'},
+ kefir:{e:'🥛',n:'Кефир 2,5%',w:'900 мл',p:89,c:'milk'},
+ yogdrink:{e:'🥤',n:'Йогурт питьевой',w:'270 г',p:69,c:'milk'},
+ sandwich:{e:'🥪',n:'Сэндвич с курицей',w:'180 г',p:159,o:189,c:'ready'},
+ pizza:{e:'🍕',n:'Пицца замороженная',w:'350 г',p:299,o:349,c:'ready'},
+ popcorn:{e:'🍿',n:'Попкорн солёный',w:'100 г',p:89,c:'sweets'},
+ crisps:{e:'🥔',n:'Чипсы «Своя марка»',w:'150 г',p:79,o:99,c:'sweets'},
+ nuts:{e:'🥜',n:'Арахис солёный',w:'150 г',p:99,c:'sweets'},
+ lemonade:{e:'🥤',n:'Лимонад',w:'1,5 л',p:89,c:'drinks'},
+ choco:{e:'🍫',n:'Шоколад молочный',w:'85 г',p:79,o:99,c:'sweets'},
+ tangerine:{e:'🍊',n:'Мандарины',w:'1 кг',p:179,o:219,c:'fruit'},
+ butter:{e:'🧈',n:'Масло сливочное 82%',w:'180 г',p:199,o:229,c:'milk'},
+ salmon:{e:'🐟',n:'Сёмга, стейки',w:'4 шт · 600 г',p:1290,o:1490,c:'meat',alt:'salmon_s'},
+ salmon_s:{e:'🐟',n:'Сёмга, стейки «Своя марка»',w:'4 шт · 600 г',p:1090,c:'meat'},
+ potato:{e:'🥔',n:'Картофель молодой',w:'1,5 кг',p:149,c:'veg'},
+ salad:{e:'🥗',n:'Салат-микс',w:'150 г',p:129,c:'veg'},
+ feta:{e:'🧀',n:'Сыр фета',w:'200 г',p:219,o:259,c:'milk',alt:'feta_s'},
+ feta_s:{e:'🧀',n:'Сыр рассольный «Своя марка»',w:'200 г',p:159,c:'milk'},
+ lemon:{e:'🍋',n:'Лимоны',w:'2 шт',p:79,c:'fruit'},
+ cake:{e:'🍰',n:'Чизкейк',w:'4 порции · 500 г',p:449,o:529,c:'sweets',alt:'cake_s'},
+ cake_s:{e:'🍰',n:'Чизкейк «Своя марка»',w:'500 г',p:349,c:'sweets'},
+ thighs:{e:'🍗',n:'Бёдра куриные',w:'1 кг',p:349,o:399,c:'meat'},
+ flour:{e:'🌾',n:'Мука пшеничная',w:'1 кг',p:69,c:'grocery'},
+ sourcream:{e:'🥛',n:'Сметана 15%',w:'300 г',p:99,o:115,c:'milk'},
+ kindbox:{e:'🎁',n:'Набор «Корзина доброты»',w:'передадим в фонд',p:150,c:'good'}
+};
+const CATS=[['veg','🥬','Овощи'],['fruit','🍎','Фрукты'],['milk','🥛','Молочное'],['meat','🍗','Мясо, рыба'],['bakery','🍞','Хлеб'],['grocery','🌾','Бакалея'],['ready','🥪','Готовая еда'],['drinks','🧃','Напитки'],['kids','🧸','Детям']];
+const LV=[{n:'Новичок',min:0},{n:'Свой',min:1000},{n:'Постоянный',min:2000},{n:'Почётный',min:3500},{n:'Легенда района',min:5500}];
+const PERKS={
+ 0:['Баллы за покупки','Варя применяет все ваши акции'],
+ 1:['3 любимые категории с кешбэком','Доставка 0 ₽ от 1 500 ₽'],
+ 2:['5 любимых категорий до 30%','Доставка 0 ₽ от 1 000 ₽','Приоритетные слоты доставки'],
+ 3:['Доставка 0 ₽ всегда','Ранний доступ к сезонным акциям'],
+ 4:['Подарок месяца','Двойные баллы по выходным']
+};
+const HAVE={
+ 0:PERKS[0],
+ 1:[...PERKS[0],...PERKS[1]],
+ 2:[...PERKS[0],...PERKS[2]],
+ 3:[...PERKS[0],'5 любимых категорий до 30%','Приоритетные слоты доставки',...PERKS[3]],
+ 4:[...PERKS[0],'5 любимых категорий до 30%','Доставка 0 ₽ всегда',...PERKS[4]]
+};
+const FR_CAT={milk:'Молочное и яйца',meat:'Мясо и рыба',veg:'Овощи и зелень',fruit:'Фрукты',bakery:'Хлеб',grocery:'Бакалея',sweets:'Сладкое',drinks:'Напитки',ready:'Готовая еда',kids:'Детское',home:'Для дома'};
+const EXP_DEF={milk:7,meat:3,veg:5,fruit:7,bakery:3,grocery:null,ready:2,sweets:30,drinks:30,kids:10,home:null};
+const SRC={dlv:'🛵 доставка',store:'🏪 магазин',photo:'📸 фото',hand:'✍ вручную'};
+/* id, сколько осталось (0..1), дней до конца срока (null — долгий), откуда, кто, когда */
+const FRIDGE0=[
+ ['spinach',1,0,'dlv','Костя','28 ноя'],['cream',1,1,'dlv','Костя','28 ноя'],['chicken',1,2,'dlv','Костя','3 дек'],
+ ['milk',.2,4,'store','Маша','1 дек'],['bread',.15,2,'store','папа','3 дек'],['banana',.2,3,'dlv','Костя','28 ноя'],['eggs',.3,12,'store','Маша','1 дек'],
+ ['cheese',.5,14,'store','Маша','1 дек'],['butter',.6,20,'store','Маша','1 дек'],['cherry',.7,4,'store','Маша','1 дек'],['cucumber',1,5,'store','папа','3 дек'],
+ ['yogurt',.5,6,'store','Саша','2 дек'],['cottage',1,5,'dlv','Костя','3 дек'],['kefir',1,7,'store','папа','3 дек'],['apple',.7,10,'store','Маша','1 дек'],
+ ['tangerine',.5,8,'dlv','Костя','3 дек'],['garlic',1,30,'dlv','Костя','28 ноя'],['pasta',.8,null,'dlv','Костя','28 ноя'],['buckwheat',.6,null,'dlv','Костя','28 ноя'],
+ ['rice',.4,null,'store','папа','24 ноя'],['oats',.7,null,'store','Саша','24 ноя'],['choco',1,60,'store','Саша','2 дек']
+];
+const PERSONA={
+ family:{name:'Костя',label:'Для семьи',sub:'Напишите, скажите или сфоткайте — соберу корзину и сама применю скидки.',hi:'Привет, Костя! Что нужно сегодня?',photo:'Сфоткайте холодильник',ph:'Что нужно? «Ужин на 4 без свинины»',
+  tiles:[['🧾','Как обычно','9 товаров · ≈1 330 ₽','Повтори мою обычную корзину'],['🍽','Ужин на 4 до 4 000 ₽','сёмга, салат и десерт','Ужин на четверых до 4 000 ₽, без свинины'],['🎉','Шашлыки на 6','корзина людей · 1 240 повторов','Праздник: шашлыки на 6 человек'],['🥗','Меню на неделю','на двоих, больше белка','Меню на неделю для двоих, побольше белка']],
+  chips:[['🧾 Как обычно','Повтори мою обычную корзину'],['🍽 Ужин на 4','Ужин на четверых до 4 000 ₽, без свинины'],['🍳 Из холодильника','#cook'],['🛒 Дозаказать','#restock'],['📸 Фото','#fridge'],['🥗 Меню на неделю','Меню на неделю для двоих, побольше белка'],['🎉 Шашлыки на 6','Праздник: шашлыки на 6 человек'],['🔥 Мои скидки','Какие у меня сегодня скидки?'],['👶 Ребёнку','Перекусы для ребёнка 3 лет']]},
+ solo:{name:'Костя',label:'Для себя',sub:'Напишите, скажите или сфоткайте — соберу корзину и сама применю скидки.',hi:'Привет, Костя! Что нужно сегодня?',photo:'Сфоткайте холодильник',ph:'Что нужно? «Паста за 25 минут»',
+  tiles:[['🧾','Как обычно','по покупкам в магазине','Повтори мою обычную корзину'],['🍝','Паста за 25 минут','всё есть в холодильнике','Паста с курицей на ужин'],['🍿','Вечер с фильмом','на компанию','Что-нибудь на вечер под кино'],['🥞','Сырники на завтрак','20 минут','Сырники на завтрак']],
+  chips:[['🧾 Как обычно','Повтори мою обычную корзину'],['🍳 Из холодильника','#cook'],['🛒 Дозаказать','#restock'],['📸 Фото','#fridge'],['🍿 Под кино','Что-нибудь на вечер под кино'],['🥞 Завтрак','Сырники на завтрак'],['🔥 Мои скидки','Какие у меня сегодня скидки?']]},
+ teen:{name:'Саша',label:'Мне 14–17',sub:'Напиши, скажи или сфоткай — соберу корзину, скидки сама.',hi:'Привет, Саша! Что берём?',photo:'Сфоткай холодильник',ph:'Что берём? «Перекус до 300 ₽»',
+  tiles:[['🥪','Перекус после школы','до 300 ₽','Перекус после школы до 300 ₽'],['🎮','Собираемся у Димы','скинемся на всех','Собираемся у друга, скинемся'],['🥣','Завтрак за 5 минут','овсянка с бананом','Завтрак за 5 минут'],['💸','Мой лимит','осталось 1 240 ₽','Сколько осталось в лимите?']],
+  chips:[['🥪 Перекус до 300 ₽','Перекус после школы до 300 ₽'],['🍳 Из холодильника','#cook'],['🛒 Дозаказать','#restock'],['📸 Фото','#fridge'],['🎮 Скинуться','Собираемся у друга, скинемся'],['🥣 Завтрак','Завтрак за 5 минут'],['💸 Лимит','Сколько осталось в лимите?']]}
+};
+
+/* ---------------- state ---------------- */
+let S, cardSeq=0, prevCard=null, busy=false;
+function freshState(){
+ return {xp:1860, cart:{}, cards:{}, lastCard:null, aiUsed:false, slot:'nb', screen:'chat', persona:'family', empty:true, teenLeft:1240, splitCart:false, fridge:FRIDGE0.map(([id,left,exp,src,who,when])=>({id,left,exp,src,who,when})), inTransit:[], pcheck:{}, lastSync:'6 дн. назад', saved:1120, wasted:240,
+  quests:[{id:'q1',t:'Первый заказ через Варю',xp:100,cur:0,max:1},{id:'q2',t:'Приготовьте из того, что скоро испортится',xp:50,cur:0,max:1},{id:'q3',t:'Добавьте набор в «Корзину доброты»',xp:50,cur:0,max:1}],
+  savedMonth:1236, actsMonth:23, orders:0, catFilter:null, _levelUp:null};
+}
+function lvlOf(xp){let i=0;LV.forEach((l,k)=>{if(xp>=l.min)i=k});return i}
+function lvlInfo(xp){const i=lvlOf(xp),cur=LV[i],nx=LV[i+1];const pct=nx?(xp-cur.min)/(nx.min-cur.min)*100:100;return {i,cur,nx,pct,left:nx?nx.min-xp:0}}
+
+/* ---------------- progress bar everywhere ---------------- */
+function xpHTML(){
+ const L=lvlInfo(S.xp);
+ return `<button class="xp" data-go="me"><div class="xp-row"><span class="xp-lvl"><i>${L.i+1}</i>${L.cur.n}</span><span class="xp-left">${L.nx?fmt(L.left)+' XP до «'+L.nx.n+'»':'максимальный уровень'}</span></div><div class="xp-track"><b style="width:${L.pct}%"></b></div></button>`;
+}
+function renderXP(){document.querySelectorAll('[data-xp]').forEach(el=>el.innerHTML=xpHTML())}
+
+/* ---------------- cards (generative UI) ---------------- */
+function totals(items){let t=0,o=0,promo=0;items.forEach(([id,q])=>{const p=P[id];t+=p.p*q;o+=(p.o||p.p)*q;if(p.o)promo++});return {t,o,save:o-t,promo,xp:Math.floor(t/10)}}
+function makeCard(spec){const id='c'+(++cardSeq);S.cards[id]={id,title:spec.title,sub:spec.sub||'',items:spec.items.map(x=>x.slice()),added:false};S.lastCard=id;return S.cards[id]}
+function cardHTML(c){
+ const T=totals(c.items);
+ const rows=c.items.map(([pid,q,who])=>{const p=P[pid];return `<div class="gi"><span class="e">${p.e}</span><span class="t"><b>${p.n}</b><small>${p.w}${who?' · '+esc(who):''}</small>${p.alt?`<button class="sw" data-act="swap" data-card="${c.id}" data-pid="${pid}">дешевле</button>`:''}</span><span class="pr${p.o?' promo':''}">${fmt(p.p*q)} ₽${p.o?`<s>${fmt(p.o*q)} ₽</s>`:''}</span><span class="qty"><button class="qb" data-act="dec" data-card="${c.id}" data-pid="${pid}">−</button><span class="qv">${q}</span><button class="qb" data-act="inc" data-card="${c.id}" data-pid="${pid}">+</button></span></div>`}).join('');
+ const n=c.items.reduce((a,x)=>a+x[1],0);
+ let split='';
+ if(c.items.some(x=>x[2])){const by={};c.items.forEach(([pid,q,who])=>{const k=who||'без имени';by[k]=(by[k]||0)+P[pid].p*q});split=`<div class="split">${Object.entries(by).map(([k,v])=>`<div><span>${esc(k)}</span><b>${fmt(v)} ₽</b></div>`).join('')}</div>`}
+ return `<div class="gcard" id="${c.id}"><div class="gc-h"><b>${esc(c.title)}</b><span>${c.sub?esc(c.sub)+' · ':''}${n} шт</span></div>${rows||'<div class="gi"><small style="color:var(--ink3)">Пусто — попросите Варю добавить что-нибудь</small></div>'}
+ <div class="gc-sum"><span class="tot"><b>${fmt(T.t)} ₽</b>${T.save>0?`<s>${fmt(T.o)} ₽</s><span class="sv">Выгода ${fmt(T.save)} ₽ · акций применено сами: ${T.promo}</span>`:''}</span><span class="xpb">+${T.xp} XP</span></div>${split}
+ <div class="gc-act">${c.added?`<button class="btn-p done" data-act="cart">✓ В корзине · открыть</button>`:`<button class="btn-p" data-act="addall" data-card="${c.id}">В корзину · ${fmt(T.t)} ₽</button>`}<button class="btn-s" data-act="cheaper" data-card="${c.id}">Дешевле</button></div></div>`;
+}
+function rerenderCard(id){const el=document.getElementById(id);if(el)el.outerHTML=cardHTML(S.cards[id])}
+
+/* ---------------- chat: empty state and feed ---------------- */
+const feed=()=>$('#feed');
+function scrollFeed(){const f=feed();f.scrollTop=f.scrollHeight}
+function setHbtn(){const b=$('#hbtn');if(S.empty){b.innerHTML=ICON.clock;b.dataset.act='hist';b.title='История разговоров'}else{b.innerHTML=ICON.plus;b.dataset.act='newchat';b.title='Новый разговор'}}
+function renderEmpty(){
+ const pz=PERSONA[S.persona];
+ S.empty=true;S.lastCard=null;prevCard=null;busy=false;S.convo=(S.convo||0)+1;
+ $('#s-chat').classList.add('is-empty');
+ feed().innerHTML=`<div class="empty"><div class="hi"><span class="av-big">В</span><h2>${pz.hi}</h2><p>${pz.sub}</p></div>
+ ${fridgeBlock()}
+ <div class="tiles">${pz.tiles.map(t=>`<button class="tile" data-tile="${esc(t[3])}"><span class="e">${t[0]}</span><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}</div>
+ <div class="hint">↓ или просто напишите, как другу</div></div>`;
+ feed().scrollTop=0;
+ $('#inp').placeholder=pz.ph;
+ $('#chips').innerHTML=pz.chips.map(([l,v])=>`<button class="chip" data-chip="${esc(v)}">${l}</button>`).join('');
+ $('#mename').textContent=pz.name;
+ setHbtn();renderCart();
+}
+function ensureConvo(){if(S.empty){S.empty=false;feed().innerHTML='';$('#s-chat').classList.remove('is-empty');setHbtn()}}
+const fridgeHTML=()=>`<div class="fridge"><i style="top:42px"></i><i style="top:86px"></i>
+<span style="left:12px;top:9px">🥛</span><span style="left:44px;top:13px">🧀</span><span style="left:80px;top:11px">🥫</span><span style="left:122px;top:10px">🧈</span>
+<span style="left:12px;top:54px">🥚</span><span style="left:32px;top:54px">🥚</span><span style="left:52px;top:54px">🥚</span><span style="left:104px;top:55px">🥬</span>
+<span style="left:22px;top:99px">🍅</span><span style="left:46px;top:100px">🍅</span></div>`;
+function pushUser(text,ph){
+ ensureConvo();
+ const d=document.createElement('div');d.className='m-user';
+ if(ph==='fridge'||ph==='fridgesync')d.innerHTML=`<div class="ph">${fridgeHTML()}<span>${ph==='fridgesync'?'Сверь с холодильником — всё актуально?':'Что из этого приготовить?'}</span></div>`;
+ else if(ph==='list')d.innerHTML=`<div class="ph"><span class="ls"></span><span>Фото списка</span></div>`;
+ else if(ph==='item')d.innerHTML=`<div class="ph"><span style="font-size:44px;line-height:1">🧀</span><span>Найди такой же</span></div>`;
+ else d.innerHTML=esc(text);
+ feed().appendChild(d);scrollFeed();
+}
+function pushAI(spec){
+ ensureConvo();
+ const d=document.createElement('div');d.className='m-ai';
+ let h='';
+ if(spec.text)h+=`<div class="bub">${spec.text}</div>`;
+ if(spec.html)h+=spec.html;
+ if(spec.recipe)h+=`<div class="recipe"><span class="e">${spec.recipe.e}</span><span><b>${spec.recipe.t}</b><small>${spec.recipe.m}</small></span><button data-act="steps" data-r="${spec.recipe.k||''}">Шаги ›</button></div>`;
+ if(spec.social)h+=`<div class="social">👥 ${spec.social}</div>`;
+ if(spec.share)h+=`<div class="share"><span>🔗 ${spec.share}</span><button data-toast="Ссылка скопирована — отправьте в чат друзей">Скопировать</button></div>`;
+ if(spec.menu)h+=`<div class="menu-week">${spec.menu.map(([d,t])=>`<div><b>${d}</b><span>${t}</span></div>`).join('')}</div>`;
+ if(spec.card){const c=makeCard(spec.card);h+=cardHTML(c)}
+ if(spec.mcp)h+=`<div class="mcp">⚙ MCP: ${spec.mcp.join(' → ')}</div>`;
+ if(spec.chips)h+=`<div class="fchips">${spec.chips.map(c=>`<button class="fchip" data-say="${esc(c)}">${esc(c)}</button>`).join('')}</div>`;
+ d.innerHTML=`<span class="av">В</span><div class="ai-col">${h}</div>`;
+ feed().appendChild(d);
+ const f=feed();
+ if(spec.top){const prev=d.previousElementSibling;const tg=prev&&prev.classList.contains('m-user')?prev:d;f.scrollTop=tg.offsetTop-f.offsetTop-6}
+ else if(spec.card&&spec.card.items.length>4){f.scrollTop=d.offsetTop-f.offsetTop-6}
+ else scrollFeed();
+}
+function aiReply(spec,delay){
+ busy=true;ensureConvo();const cid=S.convo;
+ const t=document.createElement('div');t.className='m-ai';t.innerHTML='<span class="av">В</span><div class="bub typing"><i></i><i></i><i></i></div>';
+ feed().appendChild(t);scrollFeed();
+ setTimeout(()=>{t.remove();if(S.convo!==cid){busy=false;return}const s=typeof spec==='function'?spec():spec;pushAI(s);busy=false;},delay||650);
+}
+
+/* ---------------- scenarios ---------------- */
+const R={
+ pasta:'<b>Паста с курицей и шпинатом</b><ol><li>Нарежьте филе полосками и обжарьте 6–7 минут.</li><li>Добавьте чеснок и шпинат, через минуту — сливки.</li><li>Отварите пасту на 1 минуту меньше, чем на пачке.</li><li>Смешайте с соусом.</li></ol>',
+ fish:'<b>Минтай с рисом и брокколи</b><ol><li>Поставьте вариться рис.</li><li>Минтай запеките 15 минут при 200°.</li><li>Брокколи — 4 минуты на пару.</li><li>Соус: сливки с чесноком, 3 минуты на огне.</li></ol>',
+ syrniki:'<b>Сырники</b><ol><li>Разомните творог с яйцом и 3 ложками муки.</li><li>Слепите шайбы, обваляйте в муке.</li><li>Жарьте по 3 минуты с каждой стороны.</li><li>Подавайте со сметаной и бананом.</li></ol>',
+ omelet:'<b>Омлет с сыром и помидорами</b><ol><li>Взбейте 3 яйца с половиной стакана молока.</li><li>Помидоры нарежьте кружками, сыр натрите.</li><li>Вылейте яйца на сковороду с маслом, сверху помидоры.</li><li>Под крышкой 5 минут, в конце — сыр и зелень.</li></ol>',
+ tpasta:'<b>Паста с курицей в томатном соусе</b><ol><li>Обжарьте курицу кусочками 7 минут.</li><li>Добавьте чеснок и 2 ложки томатной пасты, разведите водой.</li><li>Отварите пасту, смешайте с соусом.</li><li>Посыпьте сыром из холодильника.</li></ol>',
+ salmon:'<b>Сёмга с картофелем и греческий салат</b><ol><li>Картофель разрежьте пополам и запекайте 25 минут при 200°.</li><li>Сёмгу посолите, сбрызните лимоном и добавьте к картофелю на 15 минут.</li><li>Салат: микс, черри, огурцы, фета, масло.</li><li>Чизкейк — на десерт.</li></ol>',
+ thighs:'<b>Куриные бёдра с картофелем</b><ol><li>Бёдра натрите солью и специями.</li><li>Выложите с картофелем на противень.</li><li>Запекайте 45 минут при 200°.</li><li>Пока печётся — салат из того, что есть.</li></ol>',
+ bliny:'<b>Блины</b><ol><li>Взбейте 3 яйца с щепоткой соли и сахара.</li><li>Влейте 500 мл молока и всыпьте 250 г муки.</li><li>Добавьте 2 ложки растопленного масла.</li><li>Жарьте на горячей сковороде по минуте с каждой стороны.</li></ol>',
+ shak:'<b>Шакшука</b><ol><li>Помидоры нарежьте и тушите 5 минут с томатной пастой.</li><li>Сделайте лунки, вбейте яйца.</li><li>Под крышкой 6–7 минут.</li><li>Посыпьте зеленью.</li></ol>'
+};
+const SC={
+ usual:()=>({text:'Собрала вашу обычную корзину по покупкам в ЕдаДома на Лесной за 3 месяца. Акции уже применила — могу привезти сегодня:',card:{title:'Ваша обычная корзина',sub:'как в магазине',items:[['milk',2],['bread',1],['eggs',1],['banana',1],['cheese',1],['chicken',1],['buckwheat',1],['yogurt',1],['water',1]]},chips:['Сделай дешевле','Убери воду','Добавь мандарины']}),
+ dinner:()=>{const [buy,have]=splitHome([['salmon',1],['potato',1],['salad',1],['cherry',1],['cucumber',1],['feta',1],['lemon',1],['cake',1],['juice',2]]);
+  return {text:`Ужин на четверых без свинины: сёмга с молодым картофелем, греческий салат и чизкейк. ${have.length?'В холодильнике уже есть '+names(have).join(' и ')+' — их не покупаю. ':''}Уложилась в 4 000 ₽ с запасом, акции применила сама:`,recipe:{e:'🐟',t:'Сёмга с картофелем и греческий салат',m:'40 мин · 4 порции',k:'salmon'},card:{title:'Ужин на четверых',sub:'до 4 000 ₽',items:buy},chips:['Сделай дешевле','Другой рецепт','Убери чизкейк']}},
+ pasta:()=>{const [buy,have]=splitHome([['pasta',2],['chicken',1],['spinach',1],['cream',1],['garlic',1]]);
+  if(!buy.length)return {text:'Всё для пасты с курицей и шпинатом уже есть в холодильнике — ничего покупать не нужно. Заодно спасём шпинат и сливки: они скоро испортятся.',recipe:{e:'🍝',t:'Паста с курицей и шпинатом',m:'25 мин · 4 порции',k:'pasta'},chips:['Что дозаказать домой?']};
+  return {text:`Паста с курицей и шпинатом на 4 порции. ${have.length?'Дома уже есть '+names(have).join(', ')+'. ':''}Докупить:`,recipe:{e:'🍝',t:'Паста с курицей и шпинатом',m:'25 мин · 4 порции',k:'pasta'},card:{title:'Паста на ужин',sub:'докупить',items:buy},chips:['Сделай дешевле','Добавь десерт']}},
+ dinner2:()=>{const [buy,have]=splitHome([['thighs',2],['potato',1],['salad',1],['cherry',1],['cucumber',1],['tangerine',1],['choco',2],['juice',2]]);
+  return {text:`Тогда куриные бёдра в духовке с картофелем и салатом, на десерт — мандарины и шоколад. ${have.length?'Дома уже есть '+names(have).join(', ')+'. ':''}Вышло заметно дешевле:`,recipe:{e:'🍗',t:'Куриные бёдра с картофелем',m:'50 мин · 4 порции',k:'thighs'},card:{title:'Ужин на четверых',sub:'попроще',items:buy},chips:['Сделай дешевле','Добавь десерт']}},
+ week:()=>({text:'Меню на неделю для двоих: около 90 г белка в день, ужины по 20–30 минут. Повторяющиеся продукты посчитала один раз.',menu:[['Пн','Гречка с курицей и огурцами'],['Вт','Паста со шпинатом'],['Ср','Минтай с рисом и брокколи'],['Чт','Омлет, творог на завтрак'],['Пт','Курица с овощами']],card:{title:'Меню на неделю',sub:'на двоих',items:[['chicken',2],['buckwheat',1],['eggs',2],['fish',1],['rice',1],['cottage',2],['oats',1],['broccoli',1],['cucumber',1],['apple',1]]},chips:['Сделай дешевле','Убери творог']}),
+ party:()=>({text:'Взяла популярную корзину от покупателей и подогнала под вас: без свинины, на 6 человек.',social:'«Шашлыки на 6» от @anna_k повторили 1 240 раз',card:{title:'Шашлыки на 6',sub:'корзина людей',items:[['shash',2],['lavash',2],['veggrill',1],['coal',1],['juice',3],['ketchup',1],['cherry',2],['cucumber',1]]},chips:['Сделай дешевле','Скинуться с друзьями','Убери уголь']}),
+ deals:()=>({text:'Активировать ничего не нужно: я применяю ваши акции сама в каждой корзине. Вот что вы обычно берёте и что сегодня дешевле обычного:',card:{title:'Сегодня выгоднее',sub:'из ваших покупок',items:[['cheese',1],['chicken',1],['yogurt',1],['eggs',1],['apple',1],['tangerine',1]]},chips:['Сделай дешевле','Добавь мандарины']}),
+ kids:()=>({text:'Перекусы для ребёнка 3 лет без лишнего сахара. «Детский клуб» уже включён: на эти товары кешбэк выше, вступать никуда не нужно.',card:{title:'Перекусы для ребёнка',sub:'Детский клуб',items:[['puree',6],['syrok',1],['kidcookie',1],['banana',1],['kefir',1]]},chips:['Сделай дешевле']}),
+ photo:()=>({text:'Распознала на фото 7 позиций. Где было неразборчиво, взяла то, что вы обычно покупаете:',card:{title:'Список с фото',sub:'распознано',items:[['milk',1],['bread',1],['eggs',1],['apple',1],['cottage',1],['kefir',1],['cucumber',1]]},chips:['Убери кефир','Сделай дешевле']}),
+ item:()=>({text:'Это «Сыр российский», 200 г, сегодня по акции. Есть аналог дешевле — нажмите «дешевле» у товара:',card:{title:'Товар с фото',sub:'',items:[['cheese',1]]}}),
+ fridge:()=>{
+  const c=makeCard({title:'Блины на завтрак',sub:'докупить',items:[['flour',1],['milk',1]]});const mk=S.fridge.find(f=>f.id==='milk');if(mk)mk.left=.1;S.lastSync='сегодня';
+  const t=totals(c.items).t;
+  return {top:true,note:'photo',text:'Сверила фото с холодильником. Вот что изменилось и что можно приготовить:',
+   html:`<div class="social">🔄 Холодильник обновлён: совпало 6, исправила 1 — молока осталось на стакан, отметила «заканчивается». Томатную пасту добавила под вопросом.</div><div class="det"><span>🥚 яйца ×3</span><span>🧀 сыр, кусочек</span><span>🍅 черри</span><span>🥛 молоко, на стакан</span><span>🧈 масло</span><span>🥬 шпинат</span><span class="q">🥫 томатная паста?</span></div>
+   <div class="opt"><div class="opt-h g"><span>1 · Из того, что есть</span><span>0 ₽</span></div><div class="recipe"><span class="e">🍳</span><span><b>Омлет с сыром и помидорами</b><small>10 мин · 2 порции · ничего не покупать</small></span><button data-act="steps" data-r="omelet">Шаги ›</button></div></div>
+   <div class="opt"><div class="opt-h y"><span>2 · Докупить 2 продукта</span><span>${fmt(t)} ₽</span></div><div class="recipe"><span class="e">🥞</span><span><b>Блины на завтрак для всех</b><small>30 мин · 4 порции · яйца и масло уже есть</small></span><button data-act="steps" data-r="bliny">Шаги ›</button></div>${cardHTML(c)}</div>
+   <div class="opt"><div class="opt-h r"><span>3 · Запасов на 1 день</span><span>план на 4 дня</span></div><div class="plan">Соберу завтраки и ужины на 4 дня для двоих и докуплю только то, чего нет в холодильнике.<button class="btn-p" data-say="Собери план на 4 дня с учётом холодильника">Собрать план на 4 дня</button></div></div>
+   <div style="font-size:11.5px;color:var(--ink3);padding:0 4px">Фото не сохраняю после разговора. Сроки годности по фото не определяю.</div>`,
+   chips:['Только из того, что есть','Это не томатная паста','Что дозаказать домой?']};
+ },
+ plan4:()=>{const [buy,have]=splitHome([['thighs',1],['fish',2],['potato',1],['broccoli',1],['salad',1],['eggs',1],['milk',2],['bread',1],['banana',1],['apple',1],['cottage',1],['buckwheat',1]]);
+  return {note:'plan',text:`План на 4 дня для двоих. ${have.length?'Сверила с холодильником: '+names(have).join(', ')+' уже есть — не покупаю.':'Дома для этого ничего нет — беру всё.'}`,menu:[['Чт','Омлет · куриные бёдра с картофелем'],['Пт','Творог с яблоком · минтай с брокколи'],['Сб','Гречка с яйцом · минтай с салатом'],['Вс','Каша · бёдра с овощами']],card:{title:'План на 4 дня',sub:'только недостающее',items:buy},chips:['Сделай дешевле','Добавь перекусы']}},
+ onlyHave:()=>({note:'photo',text:'Без покупок — два варианта из того, что на фото:',recipe:{e:'🍳',t:'Омлет с сыром и помидорами',m:'10 мин · 2 порции',k:'omelet'},html:`<div class="recipe"><span class="e">🍅</span><span><b>Шакшука</b><small>15 мин · помидоры, яйца, томатная паста</small></span><button data-act="steps" data-r="shak">Шаги ›</button></div>`,chips:['Собери план на 4 дня']}),
+ veg:()=>({text:'Без мяса: паста с томатами и сыром. Сыр и томатная паста у вас есть, докупить три продукта:',recipe:{e:'🍝',t:'Паста с томатами и сыром',m:'20 мин · 3 порции',k:'tpasta'},card:{title:'Паста без мяса',sub:'докупить',items:[['pasta',1],['cherry',1],['garlic',1]]}}),
+ breakfast:()=>({text:'Сырники на 4 порции: 20 минут, творог сегодня по акции. Сметану тоже добавила:',recipe:{e:'🥞',t:'Сырники',m:'20 мин · 4 порции',k:'syrniki'},card:{title:'Завтрак: сырники',sub:'на 4',items:[['cottage',2],['eggs',1],['flour',1],['sourcream',1],['banana',1]]},chips:['Сделай дешевле','Убери бананы']}),
+ movie:()=>({text:'Набор под кино на компанию. Взяла чипсы собственной марки — дешевле и с оценкой 4,6★:',card:{title:'Вечер с фильмом',sub:'на 3–4 человек',items:[['popcorn',2],['crisps',2],['nuts',1],['lemonade',2],['choco',1]]},chips:['Сделай дешевле','Убери арахис']}),
+ snacksAdd:()=>({text:'Перекусы между делом:',card:{title:'Перекусы',sub:'',items:[['yogdrink',2],['nuts',1],['apple',1]]}}),
+ dessert:()=>({text:'К чаю — шоколад по акции и мандарины, сейчас сезон:',card:{title:'Десерт',sub:'к ужину',items:[['choco',2],['tangerine',1]]}}),
+ parcel:()=>({text:'Посылки — сервис партнёра. На главной его больше нет, но оформить можно здесь же: откуда и куда отправляем?',chips:['Это я случайно']}),
+ family:()=>({text:'В семейном списке «Дом» три позиции: Маша добавила молоко и яблоки, папа — уголь. Добавить их в этот заказ?',card:{title:'Семейный список «Дом»',sub:'от Маши и папы',items:[['milk',1,'Маша'],['apple',1,'Маша'],['coal',1,'папа']]}}),
+ teenSnack:()=>({note:'teen',text:'Перекус до 300 ₽: сытно и по акции. Энергетики не предлагаю — их продают только с 18.',card:{title:'Перекус после школы',sub:'до 300 ₽',items:[['sandwich',1],['yogdrink',1],['juicesmall',1]]},chips:['Сделай дешевле','Сколько осталось в лимите?']}),
+ quickBreakfast:()=>({note:'teen',text:'Овсянка с бананом: 5 минут, хватит на 3 завтрака.',card:{title:'Завтрак за 5 минут',sub:'на 3 дня',items:[['oats',1],['milk',1],['banana',1]]}}),
+ limit:()=>({note:'teen',text:`Мама поставила лимит 2 000 ₽ в неделю, осталось ${fmt(S.teenLeft)} ₽. Заказы до 500 ₽ проходят сразу, дороже — мама подтвердит в своём приложении. Алкоголь, сигареты и энергетики недоступны.`,chips:['Перекус после школы до 300 ₽']}),
+ split:()=>S.persona==='teen'
+  ?{note:'split',text:'Создала общую корзину «Вечер у Димы» и ссылку. Друзья добавляют своё, я считаю, кто сколько должен. Каждый платит свою часть, заказ приезжает одной доставкой.',share:'edadoma.example/c/u-dimy',card:{title:'Вечер у Димы',sub:'общая корзина',items:[['pizza',2,'Дима'],['crisps',2,'Саша'],['lemonade',2,'Аня'],['popcorn',1,'Лёша']]},chips:['Сделай дешевле']}
+  :{note:'split',text:'Создала общую корзину «Дача, 14 декабря» и ссылку. Друзья добавляют своё, я считаю, кто сколько должен. Каждый платит свою часть через СБП, заказ приезжает одной доставкой.',share:'edadoma.example/c/dacha-14',card:{title:'Дача, 14 декабря',sub:'общая корзина',items:[['shash',2,'Костя'],['coal',1,'Костя'],['lavash',2,'Маша'],['cherry',2,'Маша'],['juice',3,'Дима'],['veggrill',1,'Аня']]},chips:['Сделай дешевле']},
+ parents:()=>({note:'parents',text:'Собрала мамину обычную корзину — по её покупкам в клубе ЕдаДома, она дала доступ. Привезу на Ленина, 5 в четверг 10:00–12:00, оплатите вы. Маме придёт СМС с составом.',card:{title:'Маме · Ленина, 5',sub:'её обычная корзина',items:[['milk',1],['kefir',1],['bread',1],['cottage',1],['apple',1],['buckwheat',1],['fish',1],['tangerine',1]]},chips:['Каждый четверг','Сделай дешевле']}),
+ cookFridge:()=>{
+  if(!S.fridge.find(f=>f.id==='spinach'))return {note:'cook',text:'Срочно портящегося дома больше нет 👍 Из того, что есть, можно сделать омлет с сыром и помидорами:',recipe:{e:'🍳',t:'Омлет с сыром и помидорами',m:'10 мин · 2 порции · всё есть дома',k:'omelet'},chips:['Что дозаказать домой?']};
+  const c=makeCard({title:'Греческий салат к ужину',sub:'докупить',items:[['salad',1],['feta',1]]});
+  return {top:true,note:'cook',text:'Сначала то, что скоро испортится: шпинат (сегодня), сливки (до завтра) и курица (2 дня). Из них и того, что есть дома, — паста на 4 порции:',
+   html:`<div class="opt"><div class="opt-h g"><span>1 · Всё есть дома</span><span>0 ₽</span></div><div class="recipe"><span class="e">🍝</span><span><b>Паста с курицей и шпинатом</b><small>25 мин · 4 порции · спасает продукты на 487 ₽</small></span><button data-act="steps" data-r="pasta">Шаги ›</button></div><div class="plan" style="padding-top:0"><button class="btn-p" data-act="cooked">Готовлю — списать из холодильника · +50 XP</button></div></div>
+   <div class="opt"><div class="opt-h y"><span>2 · Докупить к ужину</span><span>${fmt(totals(c.items).t)} ₽</span></div><div class="plan" style="padding-bottom:4px">Огурцы и черри дома есть — добавьте салат и фету, будет греческий салат.</div>${cardHTML(c)}</div>
+   <div class="opt"><div class="opt-h r"><span>3 · На несколько дней</span><span>план на 4 дня</span></div><div class="plan">Соберу меню на 4 дня из того, что дома, и докуплю только недостающее.<button class="btn-p" data-say="Собери план на 4 дня с учётом холодильника">Собрать план на 4 дня</button></div></div>`,
+   chips:['Что дозаказать домой?','Другой рецепт']};
+ },
+ nutrition:()=>{const [buy]=splitHome([['fish',2],['broccoli',1],['salad',1],['cucumber',1]]);return {note:'nutri',text:'По покупкам семьи за неделю: белка 82% от нормы, клетчатки 61%, сахара 128%. Предлагаю добавить в дозаказ рыбу и овощи — огурцы уже есть дома — и взять чуть меньше сладкого:',card:{title:'Для баланса',sub:'рыба и овощи',items:buy},chips:['Меню на неделю для двоих, побольше белка','Что дозаказать домой?']}},
+ restock:()=>{const it=restockItems();if(!it.length)return {note:'restock',text:'Сейчас ничего не заканчивается — холодильник в порядке.'};return {note:'restock',text:'По обычному расходу вашей семьи заканчивается или уже закончилось:',card:{title:'Дозаказать домой',sub:'из холодильника',items:it},chips:['Добавь мандарины','Сделай дешевле']}},
+ pantry:()=>{document.querySelectorAll('#pantry').forEach(el=>el.removeAttribute('id'));S.pcheck={};S.fridge.filter(f=>f.left>0&&f.exp!==null&&f.exp<=10).forEach(f=>S.pcheck[f.id]=f.left>0.25);
+  return {top:true,note:'pantry',text:'Давайте сверим. Вот что вы покупали за две недели — с доставкой и в магазине по карте. Галочки я поставила по вашему обычному расходу, снимите с того, что закончилось:',html:pantryHTML()}},
+ level:()=>{const L=lvlInfo(S.xp);return {text:`Вы на уровне «${L.cur.n}». ${L.nx?`До «${L.nx.n}» осталось ${fmt(L.left)} XP — это примерно ${fmt(L.left*10)} ₽ покупок или одно задание плюс обычная корзина.`:''} XP — это не баллы: их не тратят, они открывают привилегии.`,chips:['Повтори мою обычную корзину','Какие задания?']}},
+ quests:()=>({text:'На этой неделе три задания: '+S.quests.map(q=>`«${q.t}» (+${q.xp} XP${q.cur>=q.max?', готово':''})`).join(', ')+'. Больше трёх не бывает — чтобы не превращать покупки в работу.'})
+};
+
+const MCP={
+ usual:['purchases.history','promo.apply','cart.build'],dinner:['recipes.suggest','fridge.get','catalog.search','promo.apply'],dinner2:['recipes.suggest','fridge.get','catalog.search','promo.apply'],pasta:['recipes.suggest','fridge.get','cart.build'],
+ week:['recipes.plan','nutrition.targets','catalog.search','promo.apply'],party:['shared_carts.top','catalog.search','promo.apply'],deals:['purchases.history','promo.personal'],kids:['household.profile','catalog.search','loyalty.clubs'],
+ photo:['vision.recognize','purchases.history','cart.build'],item:['vision.recognize','catalog.alternatives'],fridge:['vision.recognize','fridge.sync','recipes.suggest','promo.apply'],plan4:['recipes.plan','fridge.get','cart.build'],
+ onlyHave:['fridge.get','recipes.suggest'],veg:['recipes.suggest','fridge.get','cart.build'],breakfast:['recipes.suggest','catalog.search','promo.apply'],movie:['catalog.search','promo.apply'],snacksAdd:['catalog.search','promo.apply'],dessert:['catalog.search','promo.apply'],
+ parcel:['services.list'],family:['household.list','cart.build'],teenSnack:['household.wallet','catalog.search(age=15)','promo.apply'],quickBreakfast:['catalog.search','promo.apply'],limit:['household.wallet'],
+ split:['shared_cart.create','split.pay'],parents:['household.linked','purchases.history','delivery.slots'],level:['loyalty.level'],quests:['loyalty.quests'],
+ cookFridge:['fridge.expiring','recipes.suggest','cart.build'],restock:['fridge.running_low','promo.apply','cart.build'],pantry:['purchases.history','fridge.estimate'],nutrition:['nutrition.summary','recipes.suggest','cart.build']
+};
+Object.keys(MCP).forEach(k=>{const f=SC[k];if(!f)return;SC[k]=(...a)=>{const r=f(...a);if(r&&!r.mcp)r.mcp=MCP[k];return r}});
+function stemsOf(s){return s.toLowerCase().replace(/[^а-яёa-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=3)}
+function stem(w){return w.slice(0,Math.max(3,w.length-2))}
+function findProducts(text){
+ const ws=stemsOf(text).filter(w=>!/^(добав|убер|ещё|еще|пожалуйста|мне|для|без|хочу|нужн|купи|кило|штук)/.test(w));
+ const out=[];
+ Object.entries(P).forEach(([id,p])=>{if(id.endsWith('_s')||id==='kindbox'||id==='juicesmall')return;const n=p.n.toLowerCase();if(ws.some(w=>n.includes(stem(w))))out.push(id)});
+ return out;
+}
+function atHome(id){const f=S.fridge.find(x=>x.id===id);return !!(f&&f.left>0.3)}
+function splitHome(items){const buy=[],have=[];items.forEach(x=>(atHome(x[0])?have:buy).push(x));return [buy,have]}
+function names(arr){return arr.map(x=>P[x[0]].n.replace(/ «.*»/,'').toLowerCase())}
+function cheaper(cid){
+ const src=S.cards[cid||S.lastCard];
+ if(!src)return {text:'Сначала соберу корзину — скажите, что нужно, или выберите сценарий сверху.'};
+ let swaps=0;const items=src.items.map(([id,q,who])=>{if(P[id].alt){swaps++;return [P[id].alt,q,who]}return [id,q,who]});
+ if(!swaps)return {text:'Это уже самый выгодный вариант: всё по акции или «Своя марка».'};
+ const a=totals(src.items).t,b=totals(items).t;
+ return {note:'cheaper',mcp:['catalog.alternatives','promo.apply'],text:`Пересобрала дешевле: заменила ${swaps} ${swaps===1?'товар':'товара'} на «Свою марку» (средняя оценка 4,7★). Ещё −${fmt(a-b)} ₽.`,card:{title:src.title,sub:'дешевле',items},chips:['Верни как было']};
+}
+function removeFrom(text){
+ const src=S.cards[S.lastCard];
+ if(!src)return {text:'Пока нечего убирать — корзина пустая.'};
+ const ws=stemsOf(text).filter(w=>!/^(убер|убра|удал|без|надо|пожал)/.test(w));
+ const items=src.items.filter(([id])=>!ws.some(w=>P[id].n.toLowerCase().includes(stem(w))));
+ if(items.length===src.items.length)return {text:'Не нашла такого в корзине. Можно нажать «−» прямо на товаре.'};
+ if(src.added){src.items.filter(x=>!items.includes(x)).forEach(([id,q])=>cartAdd(id,-q));renderCart()}
+ src.items=items;rerenderCard(src.id);
+ return {mcp:['cart.update'],text:'Убрала. Карточка выше обновилась — итог и XP пересчитаны.'};
+}
+function route(raw){
+ const s=raw.toLowerCase();
+ if(/верни как было/.test(s)&&prevCard){const c=S.cards[prevCard];return {text:'Вернула исходный вариант:',card:{title:c.title,sub:c.sub,items:c.items}}}
+ if(/дешев|сэконом|бюджетн/.test(s)){prevCard=S.lastCard;return cheaper()}
+ if(/без мяса/.test(s))return SC.veg();
+ if(/^(убер|убра|удал|без )|убери|удали/.test(s))return removeFrom(s);
+ if(/на 4 дня|продерж|на несколько дней|запланир/.test(s))return SC.plan4();
+ if(/питани|кбжу|калори|питаться/.test(s))return SC.nutrition();
+ if(/что приготовить из того|из холодильника|скоро испорт|испортится/.test(s))return SC.cookFridge();
+ if(/дозаказ|заканчива/.test(s))return SC.restock();
+ if(/свер|что осталось дома|галочк|отметить по покупкам/.test(s))return SC.pantry();
+ if(/только из того|из того, что есть|ничего не покупать/.test(s))return SC.onlyHave();
+ if(/это не /.test(s))return {text:'Спасибо, поправила. Рецепт пасты не меняется: для соуса подойдут помидоры с фото.'};
+ if(/холодил/.test(s))return {text:'Сфоткайте холодильник — скажу, что приготовить из того, что есть, и что докупить.',html:'<button class="btn-p" data-act="camfridge" style="align-self:flex-start;flex:none">📸 Сфоткать холодильник</button>'};
+ if(/перекус после школы|перекус до/.test(s))return SC.teenSnack();
+ if(/у друга|у димы|скинем|скинуть|скинуться|общ(ую|ая) корзин|дач/.test(s))return SC.split();
+ if(/маме|родител|бабушк/.test(s))return SC.parents();
+ if(/каждый четверг|регулярн/.test(s))return {note:'parents',text:'Готово: каждую среду вечером собираю мамину корзину и присылаю вам на подтверждение, в четверг привозим.'};
+ if(/лимит/.test(s))return SC.limit();
+ if(/завтрак за 5|овсянк/.test(s))return SC.quickBreakfast();
+ if(/добавь перекус/.test(s))return SC.snacksAdd();
+ if(/другой рецепт|что-то другое|не хочу паст/.test(s))return SC.dinner2();
+ if(/десерт|сладк|к чаю/.test(s))return SC.dessert();
+ if(/обычн|повтор|как всегда|как обычно/.test(s))return SC.usual();
+ if(/праздн|рожд|гост|шашлык|пикник|новогод/.test(s))return SC.party();
+ if(/кино|фильм|сериал|снек|перекус(?!ы для)/.test(s))return SC.movie();
+ if(/завтрак|сырник|блин|оладь/.test(s))return SC.breakfast();
+ if(/недел|меню|белок|белка|пп\b|здоров/.test(s))return SC.week();
+ if(/паст/.test(s))return SC.pasta();
+ if(/ужин|обед|приготов|рецепт|поесть/.test(s))return SC.dinner();
+ if(/скидк|акци|выгод/.test(s))return SC.deals();
+ if(/ребён|ребен|дет|малыш|сын|доч/.test(s))return SC.kids();
+ if(/посылк/.test(s))return SC.parcel();
+ if(/семейн|семья|семьи|маша|муж|жена/.test(s))return SC.family();
+ if(/задани/.test(s))return SC.quests();
+ if(/уров|xp|прогресс|полоск/.test(s))return SC.level();
+ if(/покажи карт|карту|qr|на касс/.test(s)){setTimeout(openQR,300);return {text:'Открываю карту. Она работает и без интернета.'}}
+ if(/случайно/.test(s))return {text:'Без проблем 🙂'};
+ const found=findProducts(s);
+ if(found.length)return {mcp:['catalog.search','promo.apply'],text:'Нашла по запросу, цены уже со скидками:',card:{title:'По запросу',sub:'',items:found.slice(0,6).map(id=>[id,1])}};
+ return {text:'В прототипе я понимаю ограниченный набор запросов. Попробуйте:',chips:PERSONA[S.persona].tiles.map(t=>t[3]).slice(0,3)};
+}
+function say(text){
+ if(busy||!text||!text.trim())return;
+ pushUser(text);
+ const r=route(text);
+ aiReply(r);
+ setNote(r.note||(S.persona==='teen'?'teen':'reply'));
+}
+function sayFridge(mode){if(busy)return;closeSheet(true);go('chat');pushUser('',mode==='sync'?'fridgesync':'fridge');aiReply(SC.fridge,1300);setNote('photo')}
+function sayList(){if(busy)return;closeSheet(true);go('chat');pushUser('','list');aiReply(SC.photo,1100);setNote('reply')}
+function sayItem(){if(busy)return;closeSheet(true);go('chat');pushUser('','item');aiReply(SC.item,900);setNote('reply')}
+function sayCook(){if(busy)return;closeSheet(true);go('chat');pushUser('Что приготовить из того, что скоро испортится?');aiReply(SC.cookFridge,900);setNote('cook')}
+function sayRestock(){if(busy)return;closeSheet(true);go('chat');pushUser('Что дозаказать домой?');aiReply(SC.restock,700);setNote('restock')}
+function sayNutri(){if(busy)return;closeSheet(true);go('chat');pushUser('Что добавить, чтобы питаться лучше?');aiReply(SC.nutrition,800);setNote('nutri')}
+function sayPantry(){if(busy)return;closeSheet(true);go('chat');pushUser('Давай сверим холодильник');aiReply(SC.pantry,700);setNote('pantry')}
+
+/* ---------------- fridge ---------------- */
+function plural(n,f){const a=n%10,b=n%100;return f[(a===1&&b!==11)?0:(a>=2&&a<=4&&(b<12||b>14))?1:2]}
+function isExp(f){return f.left>0.3&&f.exp!==null&&f.exp<=2}
+function isLow(f){return f.left>0&&f.left<=0.3}
+function restockItems(){return S.fridge.filter(f=>f.left===0||isLow(f)).map(f=>[f.id,f.id==='milk'?2:1])}
+function expLabel(d){return d===0?'сегодня':d===1?'до завтра':d+' дня'}
+function lowLabel(l){return l<=.2?'≈ на день':'≈ на 2 дня'}
+function frRow(f,right){const p=P[f.id];return `<div class="lrow"><span class="e">${p.e}</span><span class="t"><b>${p.n}</b><small>${f.who} · ${SRC[f.src]}, ${f.when}</small></span>${right}</div>`}
+function fridgeBlock(){const F=S.fridge;const n=F.filter(f=>f.left>0).length,ex=F.filter(isExp).length,lw=F.filter(f=>isLow(f)||f.left===0).length;
+ return `<div class="home-block"><button class="hb-t" data-go="fridge">🧊 Дома ${n} ${plural(n,['продукт','продукта','продуктов'])} ›<small>⚠ ${ex} скоро ${plural(ex,['испортится','испортятся','испортятся'])} · 📉 ${lw} ${plural(lw,['заканчивается','заканчиваются','заканчиваются'])}</small></button><div class="hb-row"><button data-act="cook"><span>🍳</span>Что приготовить</button><button data-act="restock"><span>🛒</span>Дозаказать</button></div><button class="hb-photo" data-act="frsync"><span class="i">📸</span><span>Сфоткать холодильник<small>проверю, всё ли актуально · ${S.lastSync}</small></span></button></div>`}
+function renderFridge(){
+ const F=S.fridge,home=F.filter(f=>f.left>0),ex=F.filter(isExp).sort((a,b)=>a.exp-b.exp),low=F.filter(isLow),gone=F.filter(f=>f.left===0);
+ const rs=restockItems(),rt=totals(rs).t;
+ let h=`<div class="pcard"><h3>🔄 Сверить холодильник <small>сверяли ${S.lastSync}</small></h3><p>Покупки попадают сюда сами, остатки Варя оценивает по расходу семьи. Раз в неделю стоит сверить — 20 секунд.</p><div class="hb-row light" style="margin-top:10px"><button data-act="frsync"><span>📸</span>По фото</button><button data-act="frcheck"><span>✅</span>Галочками</button></div></div>`;
+ if(S.inTransit.length)h+=`<div class="pcard transit"><h3>🛵 В пути <small>сегодня 19:00–20:00</small></h3><p style="font-size:18px;letter-spacing:2px;margin-top:6px">${S.inTransit.map(([id])=>P[id].e).join('')}</p><p>${S.inTransit.reduce((a,x)=>a+x[1],0)} шт. Корзина стала заказом — когда курьер привезёт, всё само появится в холодильнике.</p><button class="mini-btn g" style="margin-top:8px" data-act="deliver">Курьер привёз (демо)</button></div>`;
+ h+=`<div class="stat3"><div class="stat"><b>${home.length}</b><small>${plural(home.length,['продукт','продукта','продуктов'])} дома</small></div><div class="stat"><b style="color:var(--red)">${ex.length}</b><small>скоро испортятся</small></div><div class="stat"><b style="color:#C77700">${low.length+gone.length}</b><small>заканчиваются</small></div></div>`;
+ if(ex.length)h+=`<div class="pcard"><h3>⚠ Скоро испортится</h3>${ex.map(f=>frRow(f,`<span class="tag r">${expLabel(f.exp)}</span>`)).join('')}<button class="btn-p" style="display:block;width:100%;margin-top:10px" data-act="cook">Что приготовить из этого?</button></div>`;
+ if(rs.length)h+=`<div class="pcard"><h3>📉 Заканчивается <small>по обычному расходу</small></h3>${[...gone,...low].map(f=>frRow(f,f.left===0?'<span class="tag n">закончилось</span>':`<span class="tag y">${lowLabel(f.left)}</span>`)).join('')}<button class="btn-p" style="display:block;width:100%;margin-top:10px" data-act="frrestock">Дозаказать ${rs.length} · ${fmt(rt)} ₽</button></div>`;
+ const byc={};home.forEach(f=>{const c=P[f.id].c;(byc[c]=byc[c]||[]).push(f)});
+ h+=`<div class="pcard"><h3>Есть дома <small>✕ — если закончилось</small></h3>${Object.entries(byc).map(([c,arr])=>`<div class="chk-g" style="padding:10px 0 2px">${FR_CAT[c]||c}</div>`+arr.map(f=>frRow(f,`<span class="lb" title="≈ осталось"><i style="width:${Math.round(f.left*100)}%"></i></span><button class="frx" data-act="frx" data-pid="${f.id}" title="Закончилось">✕</button>`)).join('')).join('')}</div>`;
+ const nut=[['Белок',82,'#2BA84A'],['Клетчатка',61,'#FFC83D'],['Сахар',128,'#F0642D'],['Калории',96,'#2BA84A']];
+ h+=`<div class="pcard"><h3>🥗 Питание семьи <small>за неделю, по покупкам</small></h3>${nut.map(([n,v,c])=>`<div class="nut"><span>${n}</span><span class="bar"><i style="width:${Math.min(v,100)}%;background:${c}"></i></span><b style="color:${v>110?'var(--red)':'var(--ink)'}">${v}%</b></div>`).join('')}<p style="margin-top:8px">Мало овощей и рыбы, сладкого больше нормы. Цель — «как обычно», можно поставить ПП или спорт.</p><button class="mini-btn g" style="margin-top:8px" data-act="nutri">Добавить рыбы и овощей в дозаказ</button></div>`;
+ h+=`<div class="pcard"><h3>За декабрь <small>вся семья</small></h3><p>Спасли продуктов на <b>${fmt(S.saved)} ₽</b> — приготовили до того, как испортились. Выбросили на ${fmt(S.wasted)} ₽.</p><p>Вчера Маша отметила: «молоко почти закончилось».</p></div>`;
+ $('#frbody').innerHTML=h;
+}
+function pantryHTML(){
+ const rows=S.fridge.filter(f=>f.id in S.pcheck);const grp={dlv:'Из доставки',store:'Из магазина по карте клуба ЕдаДома'};let k=0;
+ const g=['dlv','store'].map(src=>{const r=rows.filter(f=>f.src===src);if(!r.length)return '';return `<div class="chk-g">${grp[src]}</div>`+r.map(f=>{const on=S.pcheck[f.id];if(on)k++;return `<button class="chk-r ${on?'on':''}" data-act="ptog" data-pid="${f.id}"><span class="bx">${on?'✓':''}</span><span class="e">${P[f.id].e}</span><span class="t"><b>${P[f.id].n}</b><small>${f.who}, ${f.when}</small></span><span class="st">${on?'есть':'закончилось'}</span></button>`}).join('')}).join('');
+ return `<div class="chk" id="pantry">${g}<button class="btn-p" data-act="pdone">Готово · есть ${k} из ${rows.length}</button></div>`;
+}
+function pantryDone(){
+ if(busy)return;const gone=Object.keys(S.pcheck).filter(id=>!S.pcheck[id]);
+ gone.forEach(id=>{const f=S.fridge.find(x=>x.id===id);if(f)f.left=0});S.lastSync='сегодня';
+ pushUser(`Готово: закончилось ${gone.length}`);
+ aiReply(()=>{const it=restockItems();return {note:'restock',mcp:['fridge.update','fridge.running_low','promo.apply'],text:`Обновила холодильник${gone.length?': отметила «закончилось» у '+gone.length+' '+(gone.length===1?'продукта':'продуктов'):''}. Вот что стоит дозаказать — закончившееся и то, что заканчивается по обычному расходу:`,card:it.length?{title:'Дозаказать домой',sub:'после сверки',items:it}:null,chips:['Что приготовить из того, что есть?']}},800);
+ setNote('restock');
+}
+function cookedNow(btn){
+ if(S.cookedDone){toast('Уже списано');return}S.cookedDone=true;
+ const used=['spinach','cream','chicken'];const val=used.reduce((a,id)=>a+P[id].p,0);
+ S.fridge=S.fridge.filter(f=>!used.includes(f.id));
+ const pa=S.fridge.find(f=>f.id==='pasta');if(pa)pa.left=Math.max(0,pa.left-.4);
+ const q=S.quests.find(x=>x.id==='q2');let gain=0;if(q&&q.cur<q.max){q.cur=q.max;gain=q.xp}
+ S.xp+=gain;S.saved+=val;renderXP();
+ btn.outerHTML=`<div class="social">✓ Списала из холодильника. Спасли продуктов на ${fmt(val)} ₽${gain?' · +'+gain+' XP за задание':''}</div>`;
+ toast(`Спасли продуктов на ${fmt(val)} ₽${gain?' · +'+gain+' XP':''}`);
+}
+function deliver(){
+ const n=S.inTransit.reduce((a,x)=>a+x[1],0);const who=PERSONA[S.persona].name;
+ S.inTransit.forEach(([id])=>{const c=P[id].c;const e=EXP_DEF[c]===undefined?null:EXP_DEF[c];const f=S.fridge.find(x=>x.id===id);if(f){f.left=1;f.exp=e;f.src='dlv';f.who=who;f.when='сегодня'}else S.fridge.push({id,left:1,exp:e,src:'dlv',who,when:'сегодня'})});
+ S.inTransit=[];renderFridge();toast(`+${n} в холодильнике · сроки — со сборки заказа`);
+}
+
+/* ---------------- cart ---------------- */
+function cartItems(){return Object.entries(S.cart).filter(([,q])=>q>0)}
+function cartAdd(pid,delta){S.cart[pid]=Math.max(0,(S.cart[pid]||0)+delta);if(!S.cart[pid])delete S.cart[pid]}
+function addItems(items){items.forEach(([id,q])=>{S.cart[id]=(S.cart[id]||0)+q});renderCart()}
+function renderCart(){
+ const it=cartItems();const T=totals(it);const n=it.reduce((a,x)=>a+x[1],0);
+ const pill=$('#cartpill');pill.classList.toggle('on',n>0);feed().classList.toggle('has-pill',n>0);
+ $('#cp-n').textContent=n;$('#cp-sum').textContent=fmt(T.t)+' ₽';$('#cp-save').textContent=T.save>0?`выгода ${fmt(T.save)} ₽ · +${T.xp} XP`:`+${T.xp} XP`;
+}
+function deliveryCost(t,slot){slot=slot||S.slot;const L=lvlOf(S.xp);if(slot==='nb')return 0;if(L>=3)return 0;if(L>=2&&t>=1000)return 0;if(L>=1&&t>=1500)return 0;return 149}
+function questBonus(){const b=[];
+ const q1=S.quests[0];if(S.aiUsed&&q1.cur<q1.max)b.push(['Задание «'+q1.t+'»',q1.xp,'q1']);
+ const q3=S.quests[2];if(S.cart.kindbox&&q3.cur<q3.max)b.push(['Задание «'+q3.t+'»',q3.xp,'q3']);
+ return b}
+function openCart(){
+ const it=cartItems();
+ if(!it.length){toast('Корзина пустая — попросите Варю собрать что-нибудь');return}
+ const T=totals(it);const del=deliveryCost(T.t);const qb=questBonus();const gain=T.xp+qb.reduce((a,x)=>a+x[1],0);
+ const L=lvlInfo(S.xp);const willUp=L.nx&&gain>=L.left;const sum=T.t+del;
+ const rows=it.map(([pid,q])=>{const p=P[pid];return `<div class="gi" style="padding:7px 0"><span class="e">${p.e}</span><span class="t"><b>${p.n}</b><small>${p.w}</small></span><span class="pr${p.o?' promo':''}">${fmt(p.p*q)} ₽${p.o?`<s>${fmt(p.o*q)} ₽</s>`:''}</span><span class="qty"><button class="qb" data-act="cdec" data-pid="${pid}">−</button><span class="qv">${q}</span><button class="qb" data-act="cinc" data-pid="${pid}">+</button></span></div>`}).join('');
+ const fastCost=deliveryCost(T.t,'fast');
+ let pay='Оплата: карта ••4421 · можно баллами';let btn=`Заказать · ${fmt(sum)} ₽`;
+ if(S.persona==='teen'){pay=`<b>Семейный кошелёк:</b> платит мама · осталось ${fmt(S.teenLeft)} ₽ из 2 000 ₽ на неделю`+(sum>500?'<br>Больше 500 ₽ — мама подтвердит в своём приложении':'');if(sum>500)btn=`Отправить маме · ${fmt(sum)} ₽`}
+ if(S.splitCart){pay='<b>Общая корзина:</b> каждый платит свою часть по ссылке через СБП, заказ приедет одной доставкой'+(S.persona==='teen'?'. Твоя доля — из семейного кошелька':'');btn=`Разослать доли и заказать · ${fmt(sum)} ₽`}
+ $('#sheet').innerHTML=`<div class="handle"></div><h3>Корзина</h3>
+  ${rows}
+  <div style="font-size:12px;color:var(--ink3);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:14px">Когда привезти</div>
+  <button class="slot ${S.slot==='nb'?'on':''}" data-act="slot" data-slot="nb"><span class="rd"></span><span><b>Сегодня 19:00–20:00 · соседский слот</b><small>3 заказа из дома 7 уже едут на это время. Кто именно — не показываем</small></span><span class="p" style="color:var(--green-d)">0 ₽</span></button>
+  <button class="slot ${S.slot==='fast'?'on':''}" data-act="slot" data-slot="fast"><span class="rd"></span><span><b>Через 40–60 минут</b><small>${fastCost===0?'Бесплатно — привилегия вашего уровня':'Доставка 0 ₽ от 1 500 ₽ на уровне «Свой»'}</small></span><span class="p">${fastCost===0?'0 ₽':'149 ₽'}</span></button>
+  <div class="guar"><span>🛡</span><span><b>Цена в чате = цена в чеке.</b> Если при сборке что-то подорожает или будет замена дороже — разницу вернём баллами.</span></div>
+  <div style="margin-top:12px">
+   <div class="sumline"><span>Товары</span><span>${fmt(T.o)} ₽</span></div>
+   ${T.save>0?`<div class="sumline" style="color:var(--red)"><span>Акции применены сами (${T.promo})</span><span>−${fmt(T.save)} ₽</span></div>`:''}
+   <div class="sumline"><span>Доставка</span><span>${del?fmt(del)+' ₽':'0 ₽'}</span></div>
+   <div class="sumline big"><span>Итого</span><span>${fmt(sum)} ₽</span></div>
+  </div>
+  <div style="margin-top:12px;background:#FAFAFB;border-radius:16px;padding:10px 12px">
+   <div style="font-size:13px;font-weight:700">После заказа: +${fmt(gain)} XP <span style="color:${willUp?'var(--green-d)':'var(--ink2)'};font-weight:600">${willUp?'— и вы на уровне «'+L.nx.n+'» 🎉':(L.nx?'— до «'+L.nx.n+'» останется '+fmt(L.left-gain)+' XP':'')}</span></div>
+   ${qb.length?`<div style="font-size:12px;color:var(--ink2);margin-top:2px">${T.xp} XP за покупку + ${qb.map(x=>x[1]+' за '+x[0].replace('Задание','задание')).join(' + ')}</div>`:''}
+   <div class="xp-track" style="height:8px"><b style="width:${L.pct}%"></b>${L.nx?`<u style="left:${L.pct}%;width:${Math.min(gain,L.left)/(L.nx.min-L.cur.min)*100}%"></u>`:''}</div>
+  </div>
+  <div style="font-size:12.5px;color:var(--ink2);margin-top:10px">${pay}</div>
+  <button class="btn-p" style="display:block;width:100%;margin-top:12px;padding:13px" data-act="order">${btn}</button>`;
+ $('#ov').classList.add('on');setNote('checkout');
+}
+function openCam(){
+ $('#sheet').innerHTML=`<div class="handle"></div><h3>Что сфоткать?</h3>
+ <button class="slot" data-act="camfridge"><span class="em">🧊</span><span><b>Холодильник</b><small>Скажу, что приготовить из того, что есть, и что докупить</small></span></button>
+ <button class="slot" data-act="camlist"><span class="em">🧾</span><span><b>Список или чек</b><small>Распознаю и соберу корзину</small></span></button>
+ <button class="slot" data-act="camitem"><span class="em">📦</span><span><b>Товар</b><small>Найду такой же или дешевле</small></span></button>`;
+ $('#ov').classList.add('on');setNote('photo');
+}
+function openQR(){
+ const L=lvlInfo(S.xp);
+ $('#sheet').innerHTML=`<div class="handle"></div><div class="qrcard"><div style="font-weight:800;font-size:15px">Клуб ЕдаДома · 1 481 балл</div><div class="qrwhite">${qrSVG()}</div><span class="offline">✓ Работает без интернета</span></div>
+ <div style="margin-top:12px;background:#FAFAFB;border-radius:16px;padding:10px 12px"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>Покупка в магазине тоже двигает полоску</span><span style="color:var(--ink2)">≈ +50 XP</span></div><div class="xp-track" style="height:8px"><b style="width:${L.pct}%"></b></div></div>
+ <button class="btn-s" style="display:block;width:100%;margin-top:12px" data-act="close">Закрыть</button>`;
+ $('#ov').classList.add('on');setNote('qr');
+}
+function qrSVG(){let r='';let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ for(let y=0;y<25;y++)for(let x=0;x<25;x++){const f=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);if(f)continue;if(rnd()>.52)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ return `<svg viewBox="0 0 25 25" fill="#1C1C1E" shape-rendering="crispEdges">${fin(0,0)}${fin(18,0)}${fin(0,18)}${r}</svg>`}
+function closeSheet(silent){$('#ov').classList.remove('on');if(!silent)setNote(S.screen==='chat'?(S.empty?'empty':'reply'):S.screen)}
+
+function placeOrder(){
+ const it=cartItems();if(!it.length)return;
+ const T=totals(it);const del=deliveryCost(T.t);const sum=T.t+del;const qb=questBonus();
+ const before=S.xp;const gain=T.xp+qb.reduce((a,x)=>a+x[1],0);
+ qb.forEach(([, ,qid])=>{const q=S.quests.find(x=>x.id===qid);q.cur=q.max});
+ S.xp+=gain;S.orders++;S.savedMonth+=T.save;S.actsMonth+=T.promo;
+ const slotTxt=S.slot==='nb'?'сегодня 19:00–20:00, соседский слот':'через 40–60 минут';
+ let msg=`Заказ принят, привезу ${slotTxt}.`+(T.save>0?` Сэкономили ${fmt(T.save)} ₽ — акции сработали сами.`:' Цены зафиксированы: в чеке будут такие же.');
+ if(S.persona==='teen'){S.teenLeft=Math.max(0,S.teenLeft-sum);msg=sum>500?`Отправила маме на подтверждение. Как только подтвердит — привезу ${slotTxt}.`:`Заказ принят, привезу ${slotTxt}. В лимите осталось ${fmt(S.teenLeft)} ₽.`}
+ if(S.splitCart)msg='Отправила друзьям ссылки на оплату их частей. Как только все оплатят, заказ уйдёт в сборку — привезу одной доставкой.';
+ msg+=' Когда привезут, всё само появится в холодильнике.';
+ S.inTransit=it.filter(([id])=>id!=='kindbox').map(x=>x.slice());
+ S.cart={};S.splitCart=false;Object.values(S.cards).forEach(c=>c.added=false);
+ document.querySelectorAll('.gcard').forEach(el=>{if(S.cards[el.id])rerenderCard(el.id)});
+ renderCart();$('#ov').classList.remove('on');
+ if(S.screen!=='chat')go('chat');
+ pushAI({text:msg,mcp:['delivery.slots','order.create','loyalty.accrue']});
+ celebrate(before,S.xp,T.xp,qb);renderXP();
+}
+function celebrate(a,b,base,qb){
+ const La=lvlInfo(a),Lb=lvlInfo(b);
+ const startPct=La.pct,endPct=Lb.i>La.i?100:Lb.pct;
+ $('#celebox').innerHTML=`<div class="big">✅</div><h3>Заказ принят</h3><p>Полоска растёт от каждой покупки — в доставке и в магазине</p>
+  <div class="xp-track"><b id="celeBar" style="width:${startPct}%"></b></div>
+  <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink2)"><span>${La.cur.n}</span><span>${La.nx?La.nx.n:''}</span></div>
+  <div class="lines"><div><span>Покупка</span><b>+${base} XP</b></div>${qb.map(x=>`<div><span>${x[0]}</span><b>+${x[1]} XP</b></div>`).join('')}</div>
+  <button class="btn-p" data-act="celeok">${Lb.i>La.i?'Дальше':'Отлично'}</button>`;
+ $('#cele').classList.add('on');setNote('done');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const bar=$('#celeBar');if(bar)bar.style.width=endPct+'%'}));
+ S._levelUp=Lb.i>La.i?Lb.i:null;
+}
+function levelUp(i){
+ $('#celebox').innerHTML=`<div class="big">🎉</div><h3>Уровень ${i+1} · ${LV[i].n}</h3><p>Новый уровень — это не значок, а конкретные привилегии:</p>
+ <div class="perks" style="text-align:left;margin-top:12px">${PERKS[i].map(p=>`<div class="perk"><i>✓</i><span>${p}</span></div>`).join('')}</div>
+ <p style="margin-top:10px;font-size:12.5px">Любимые категории Варя уже предложила по вашим покупкам — подтвердите в разделе «Я».</p>
+ <button class="btn-p" data-act="celeclose">Круто</button>`;
+ confetti();setNote('levelup');
+}
+function confetti(){const c=$('#confetti');c.innerHTML='';const cols=['#F0642D','#2BA84A','#FFC83D','#FF7A1A','#3BA8E0'];for(let k=0;k<46;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'%';i.style.background=cols[k%cols.length];i.style.animationDelay=(Math.random()*.5)+'s';i.style.transform=`rotate(${Math.random()*180}deg)`;c.appendChild(i)}setTimeout(()=>c.innerHTML='',2400)}
+
+/* ---------------- onboarding ---------------- */
+function showOnb(){
+ $('#onb').innerHTML=`<div class="big-av">В</div><h2>Я Варя из ЕдаДома</h2><p>Скажите, что нужно, — соберу корзину и сама найду все ваши скидки.</p>
+ <div style="display:flex;flex-direction:column;gap:8px;margin-top:18px">
+  <div class="feat"><span>💬</span>Пишите или говорите, как удобно</div>
+  <div class="feat"><span>🧊</span>Веду холодильник семьи: что есть, что портится, что докупить</div>
+  <div class="feat"><span>🏷</span>Скидки применяю сама, ничего не надо активировать</div>
+ </div><div class="spacer"></div>
+ <div class="phone-in">+7 916 ••• •• 41</div>
+ <button class="btn-p" style="margin-top:10px" data-act="onbnext">Войти по номеру</button>
+ <div style="text-align:center;font-size:12px;color:var(--ink3);margin-top:8px">Код из СМС в прототипе пропускаем</div>`;
+ $('#onb').classList.add('on');setNote('onb1');
+}
+let onbTimer=null;
+function onbNext(){
+ $('#onb').innerHTML=`<h2 style="margin-top:0">Нашли вашу карту клуба ЕдаДома</h2>
+ <div class="found"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">1 481 балл</b><span style="font-size:13px;opacity:.9">38 покупок за 3 месяца</span></div>
+ <div style="font-size:13px;margin-top:6px;opacity:.92">Покупки уже в вашем холодильнике и засчитаны в уровень:</div>
+ <div class="xp-track"><b id="onbBar" style="width:0%"></b></div>
+ <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:6px"><span id="onbXp">0 XP</span><span id="onbLvl">Уровень 1 · Новичок</span></div></div>
+ <div style="font-size:16px;font-weight:800;margin-top:20px">Для кого чаще покупаете?</div>
+ <div style="font-size:12.5px;color:var(--ink2);margin-top:2px">Варя предположила по покупкам. От ответа зависят подсказки, а не правила — поменять можно в любой момент.</div>
+ <div class="persona">${[['family','👪','Для семьи','ужины на всех, меню на неделю'],['solo','🙋','Для себя','быстро, на одного-двоих'],['teen','🎒','Мне 14–17','перекусы, скинуться с друзьями, лимит от родителей']].map(([k,e,t,d])=>`<button class="pers ${S.persona===k?'on':''}" data-act="pers" data-p="${k}"><span class="e">${e}</span><span>${t}<small>${d}</small></span></button>`).join('')}</div>
+ <div class="spacer"></div>
+ <button class="btn-p" data-act="onbstart">Начать</button>`;
+ setNote('onb2');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#onbBar');if(b)b.style.width='93%'}));
+ let x=0;clearInterval(onbTimer);
+ onbTimer=setInterval(()=>{x=Math.min(1860,x+62);const el=$('#onbXp');if(!el){clearInterval(onbTimer);return}el.textContent=fmt(x)+' XP';$('#onbLvl').textContent=x>=1000?'Уровень 2 · Свой':'Уровень 1 · Новичок';if(x>=1860)clearInterval(onbTimer)},40);
+}
+function onbStart(){$('#onb').classList.remove('on');renderEmpty();go('chat');renderSteps(1)}
+function setPersona(p){S.persona=p;renderEmpty()}
+
+/* ---------------- other screens ---------------- */
+function renderMe(){
+ const L=lvlInfo(S.xp);const cur=HAVE[L.i];
+ $('#mebody').innerHTML=`
+ <div class="lvl-hero"><span class="big">${L.i+1}</span><span class="lv">Сезон «Декабрь» · осталось 26 дней</span><h2>Уровень ${L.i+1} · ${L.cur.n}</h2><p>${fmt(S.xp)} XP${L.nx?' · до «'+L.nx.n+'» '+fmt(L.left)+' XP':''}</p><div class="xp-track"><b style="width:${L.pct}%"></b></div>
+ <p style="margin-top:8px;font-size:12px">Уровень сохранится на январь, если наберёте 70% порога</p></div>
+ <div class="statrow"><div class="stat"><b>${fmt(S.savedMonth)} ₽</b><small>выгода за декабрь</small></div><div class="stat"><b>${S.actsMonth}</b><small>акций Варя применила сама</small></div></div>
+ <div class="pcard"><h3>Сейчас у вас</h3><div class="perks">${cur.map(p=>`<div class="perk"><i>✓</i><span>${p}</span></div>`).join('')}</div>
+ ${L.nx?`<h3 style="margin-top:12px">На уровне «${L.nx.n}»</h3><div class="perks">${PERKS[L.i+1].map(p=>`<div class="perk next"><i>🔒</i><span>${p}</span></div>`).join('')}</div>`:''}</div>
+ ${L.i>=2?`<div class="pcard"><h3>Любимые категории <small>Варя предложила</small></h3><p>Мясо и рыба · Молочное · Фрукты · Бакалея · Сладкое — по вашим покупкам за 3 месяца</p><button class="mini-btn g" style="margin-top:8px" data-toast="Категории подтверждены — кешбэк до 30%">Подтвердить</button></div>`:''}
+ <div class="pcard"><h3>Задания недели <small>не больше 3</small></h3>${S.quests.map(q=>`<div class="quest ${q.cur>=q.max?'done':''}"><span class="ck">${q.cur>=q.max?'✓':''}</span><span class="qt"><b>${q.t}</b><small>${q.cur>=q.max?'выполнено':q.cur+' из '+q.max}</small></span><span class="xpb">+${q.xp}</span></div>`).join('')}</div>
+ <div class="pcard"><h3>Серия: 5 недель подряд <small>1 заморозка в запасе</small></h3><p>Неделя засчитывается за заказ или покупку в магазине. Ежедневных серий нет — продукты покупают раз в неделю.</p><div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="fz"></i><i></i><i></i></div></div>
+ <div class="pcard"><h3>Как растёт полоска</h3><div class="perks"><div class="perk"><i>🛒</i><span>1 XP за 10 ₽ — в доставке и в магазине</span></div><div class="perk"><i>✅</i><span>Задания недели</span></div><div class="perk"><i>🧊</i><span>+50 XP за спасённые продукты из холодильника</span></div><div class="perk"><i>👪</i><span>Покупки всей семьи идут в одну полоску</span></div><div class="perk"><i>🔁</i><span>+30 XP, когда кто-то повторил вашу корзину</span></div></div></div>
+ <div class="pcard"><button class="mrow" data-act="cyclepersona"><span>Подсказки на главной</span><small>${PERSONA[S.persona].label} · сменить</small></button><div class="mrow"><span>Заказы</span><small>${12+S.orders}</small></div><div class="mrow"><span>Что Варя знает обо мне</span><small>без свинины · ребёнок 3 года</small></div><div class="mrow"><span>Показывать полоску</span><small>вкл</small></div></div>`;
+}
+function renderTogether(){
+ $('#togbody').innerHTML=`
+ <div class="pcard"><h3>Семья · «Дом» <button class="mini-btn" data-say-go="Что в семейном списке?">В заказ</button></h3>
+  <div class="avs"><span style="background:#F0642D">К</span><span style="background:#FF7A1A">М</span><span style="background:#3BA8E0">П</span><span style="background:#8E5BE8">С</span><span class="add" data-toast="Приглашение уйдёт ссылкой в мессенджер">+</span></div>
+  <div style="margin-top:10px"><div class="lrow"><span class="e">🥛</span><span class="t"><b>Молоко 3,2%</b><small>добавила Маша · вчера</small></span></div><div class="lrow"><span class="e">🍏</span><span class="t"><b>Яблоки</b><small>добавила Маша</small></span></div><div class="lrow"><span class="e">🔥</span><span class="t"><b>Уголь</b><small>добавил папа · «на субботу»</small></span></div>
+  <div class="lrow"><span class="e">🎒</span><span class="t"><b>Саша, 15 · семейный кошелёк</b><small>лимит 2 000 ₽ в неделю · дороже 500 ₽ — с вашим подтверждением</small></span><button class="mini-btn g" data-toast="Лимит и подтверждения — в настройках семьи">Лимит</button></div></div>
+  <p>Общий холодильник: что купил любой из вас — в магазине или с доставкой — сразу видно всем. Покупки всех идут в одну полоску уровня.</p></div>
+ <div class="pcard"><h3><span>Скинуться с друзьями<span class="new">новое</span></span><button class="mini-btn" data-say-go="Создай общую корзину на дачу с друзьями">Создать</button></h3><p>Общая корзина по ссылке: дача, вечеринка, офис. Каждый добавляет своё, Варя делит чек, приезжает одна доставка.</p>
+  <div class="avs"><span style="background:#F0642D">К</span><span style="background:#FF7A1A">М</span><span style="background:#2BA84A">Д</span><span style="background:#3BA8E0">А</span></div></div>
+ <div class="pcard"><h3><span>Заказать родителям<span class="new">новое</span></span><button class="mini-btn" data-say-go="Собери маме её обычную корзину">Собрать</button></h3><p>Мама · Ленина, 5. Её обычная корзина по её покупкам, привозим на её адрес, платите вы. Можно раз в неделю.</p></div>
+ <div class="pcard"><h3>Соседский слот <small>дом 7</small></h3><p>3 заказа уже едут сегодня на 19:00–20:00. Присоединяйтесь — доставка 0 ₽. Кто именно заказал, мы не показываем.</p><button class="mini-btn g" style="margin-top:8px" data-act="joinslot">Присоединиться</button></div>
+ <div class="pcard"><h3>Корзины людей <small>повторить в один тап</small></h3>
+  <div class="lrow"><span class="e">🍢</span><span class="t"><b>Шашлыки на 6</b><small>@anna_k · ≈2 300 ₽ · 1 240 повторов</small></span><button class="mini-btn" data-say-go="Праздник: шашлыки на 6 человек">Открыть</button></div>
+  <div class="lrow"><span class="e">🥣</span><span class="t"><b>Завтраки на неделю для двоих</b><small>@dima_p · ≈1 180 ₽ · 860 повторов</small></span><button class="mini-btn" data-toast="В прототипе открывается только «Шашлыки на 6»">Открыть</button></div>
+  <div class="lrow"><span class="e">🎄</span><span class="t"><b>Новогодний стол на 8</b><small>@olga_n · ≈6 900 ₽ · 3 400 повторов</small></span><button class="mini-btn" data-toast="В прототипе открывается только «Шашлыки на 6»">Открыть</button></div>
+  <p>Поделитесь своей корзиной: +30 XP за каждое повторение, до 300 в месяц.</p></div>
+ <div class="pcard"><h3><span>Варя в чате друзей</span><small>идея</small></h3><p>Добавьте Варю в групповой чат в Telegram или Max: «я возьму чипсы» — и это уже в общей корзине.</p></div>
+ <div class="pcard goal"><h3>Цель района</h3><p>Даниловский район · «Корзина доброты» с фондом «Выручаем»: собрано 812 наборов из 1 000. Если соберём до 31 декабря, всем участникам +200 XP.</p><div class="xp-track" style="height:8px"><b style="width:81.2%"></b></div><button class="mini-btn" style="margin-top:10px" data-act="kind">Добавить набор · 150 ₽</button></div>
+ <div class="pcard"><h3>Лига района <small>по желанию</small></h3><p>Рейтинг по экономии и сериям, без сумм чеков. Механика для тех, кому нравится соревноваться.</p><button class="mini-btn g" style="margin-top:8px" data-toast="Лига включается в настройках — по умолчанию выключена">Включить</button></div>`;
+}
+function renderCatalog(q){
+ q=(q||'').trim().toLowerCase();
+ const list=Object.entries(P).filter(([id,p])=>!id.endsWith('_s')&&id!=='kindbox'&&(q?p.n.toLowerCase().includes(q):(S.catFilter?p.c===S.catFilter:false)));
+ $('#catbody').innerHTML=`
+ ${q?'':`<div class="cats">${CATS.map(([id,e,n])=>`<button class="cat ${S.catFilter===id?'on':''}" data-cat="${id}"><span class="e">${e}</span>${n}</button>`).join('')}</div>`}
+ ${(q||S.catFilter)?`<div class="pcard" style="padding:6px 14px">${list.length?list.map(([id,p])=>`<div class="lrow"><span class="e">${p.e}</span><span class="t"><b>${p.n}</b><small>${p.w}</small></span><span style="font-weight:800;font-size:13px;text-align:right;${p.o?'color:var(--red)':''}">${p.p} ₽${p.o?`<s style="display:block;font-size:11px;color:var(--ink3);font-weight:500">${p.o} ₽</s>`:''}</span><button class="addb" data-act="catadd" data-pid="${id}">+</button></div>`).join(''):'<p style="padding:8px 0">Ничего не нашлось</p>'}</div>`:''}
+ <button class="ask" data-say-go="${q?esc(q):'Ужин на четверых до 4 000 ₽'}"><span style="font-size:20px">💬</span><span>Не хочется искать? Скажите Варе своими словами — она соберёт корзину</span></button>
+ <p style="font-size:12px;color:var(--ink3);text-align:center">Каталог остаётся для тех, кто любит выбирать сам. Без баннеров и игр.</p>`;
+}
+
+/* ---------------- navigation ---------------- */
+function go(scr){
+ S.screen=scr;
+ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+scr));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===scr));
+ if(scr==='me')renderMe();if(scr==='fridge')renderFridge();if(scr==='together')renderTogether();if(scr==='catalog')renderCatalog($('#csearch').value);
+ renderXP();
+ setNote(scr==='chat'?(S.empty?(S.persona==='teen'?'teen':'empty'):'reply'):scr);
+}
+let tT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),2000)}
+
+/* ---------------- notes ---------------- */
+const NOTES={
+ nutri:{h:'Контроль питания',li:['Холодильник и история покупок знают, что ест семья, — КБЖУ считаются по составу купленного.','Цели задаёт человек: ПП, спорт, ребёнок. Варя подсказывает, а не запрещает.','Это ещё один инструмент MCP — nutrition.summary. Его может вызвать любой агент, не только Варя.'],src:''},
+ fridge:{h:'Холодильник — что дома у всей семьи',li:['Покупки из доставки и из магазина по карте клуба ЕдаДома попадают сюда сами. Сроки — со сборки заказа или типичные для категории.','Сверка — первой карточкой: по фото или галочками, видно, когда сверяли в последний раз.','Сверху то, что требует действия: скоро испортится (→ что приготовить) и заканчивается (→ дозаказать).','Корзина — промежуточный шаг: то, что едет, видно в блоке «В пути», после доставки само становится холодильником.','Общий для семьи: кто что купил и отметил, видно всем. ✕ — «закончилось» в один тап.'],src:'Нажмите «Что приготовить», «Дозаказать» или ✕ у продукта'},
+ cook:{h:'Сначала то, что скоро испортится',li:['Варя смотрит в холодильник, а не в каталог: рецепт из того, что портится, — 0 ₽.','«Готовлю» списывает продукты из холодильника и даёт XP за спасённые продукты: игровой слой поощряет не покупать больше, а не выбрасывать.','Докупить — только то, чего не хватает для блюда получше.'],src:'Нажмите «Готовлю — списать из холодильника»'},
+ restock:{h:'Дозаказ из холодильника',li:['Что заканчивается — по обычному расходу семьи, без списков в голове.','Одна кнопка → корзина → заказ. Это предсказуемые повторные заказы.','Со временем — мягкое автопополнение с подтверждением в один тап.'],src:''},
+ pantry:{h:'Сверить холодильник галочками',li:['Без фото: Варя показывает, что покупали за две недели в доставке и в магазине, и уже поставила галочки по обычному расходу.','Человек снимает галочки с того, что закончилось, — 20 секунд раз в неделю.','После сверки — сразу дозаказ закончившегося.'],src:'Снимите галочки и нажмите «Готово»'},
+ onb1:{h:'Первый запуск: знакомство за один экран',li:['Кто такая Варя и что умеет — три строки, без обучающих слайдов.','Сразу видно витринный сценарий: «сфоткайте холодильник».','Вход по номеру: тот же, что у карты клуба ЕдаДома.'],src:'Нажмите «Войти по номеру»'},
+ onb2:{h:'Покупки в магазине уже в уровне',li:['Нашли карту клуба ЕдаДома по номеру. 38 покупок за 3 месяца заполняют полоску на глазах — эффект форы: заполненную шкалу дозаполняют охотнее.','Один вопрос: «для кого чаще покупаете?». Ответ предвыбран по покупкам и меняет только подсказки на главной, а не правила.','Подросток — тот же концепт, но со своими сценариями и семейным кошельком.'],src:'Выберите вариант и нажмите «Начать»'},
+ empty:{h:'Чистая главная — с неё начинается чат',li:['Каждый вход — чистый лист, как новый чат. Прошлые разговоры — в истории (часы в шапке), корзина не сбрасывается.','Сверху вниз: приветствие → чёрный блок холодильника: «Что приготовить», «Дозаказать» и «Сфоткать холодильник», чтобы проверить, всё ли актуально → 4 сценария под человека → строка с камерой и голосом.','Первая плитка — «Как обычно» по офлайн-покупкам: для новичка это готовый первый заказ.','Плитки меняются по контексту: пятница — «на выходные», есть корзина — «продолжить».'],src:'Нажмите плитку, фото или напишите что угодно — чат оживёт'},
+ photo:{h:'Фото холодильника: лестница из трёх ответов',li:['Фото заодно сверяет холодильник. Неуверенное помечено и переспрашивается.','1 · Из того, что есть — 0 ₽. Польза без покупки строит доверие.','2 · Докупить пару продуктов — блюдо получше, в корзине только недостающее.','3 · Запасов на день — план на 4 дня. Здесь растёт чек, но честно: учтено то, что уже есть.'],src:'Попробуйте: «Собрать план», «Только из того, что есть»'},
+ plan:{h:'План на несколько дней',li:['Меню по дням и одна корзина без дублей с холодильником.','Это главный способ поднять чек без навязывания: человек сам видит, что еды мало.','Дальше — обычный путь: «дешевле», корзина, соседский слот.'],src:''},
+ reply:{h:'Ответ — это корзина, которую можно править',li:['Карточка вместо текста: «+/−», «дешевле» у каждого товара, итог и выгода.','Цены и наличие приходят из каталога и промо-движка. Модель выбирает товары, но цен не придумывает.','Акции применены сами, и видно, сколько их сработало. Ответ на жалобу «скидки не работают».','XP за корзину видно до оформления, а уточнения — кнопками под ответом.'],src:'Попробуйте: «убери чеснок», «добавь десерт», «другой рецепт». Кнопка ✎ в шапке — новый разговор'},
+ cheaper:{h:'«Дешевле» в один тап',li:['Замены на собственную марку с оценкой, а не «вот вам подешевле что-нибудь».','Это та же экономия, что сейчас размазана по 101 персональной акции, только собранная под конкретную корзину.','«Верни как было» — откат одним сообщением.'],src:''},
+ checkout:{h:'Корзина: доверие и соседи',li:['Обещание «цена в чате = цена в чеке», разницу возвращаем баллами. Главная жалоба в отзывах — «цены меняются при оплате».','Соседский слот: клиенту доставка 0 ₽, нам плотнее маршрут. Соседям показываем только число заказов.','Заштрихованный кусок полоски показывает, сколько даст этот заказ.','Оплата зависит от сценария: своя карта, семейный кошелёк подростка или доли друзей в общей корзине.'],src:''},
+ done:{h:'Пик: полоска заполняется',li:['Момент после заказа — лучшее место для эмоции: анимация и разбор, откуда пришли XP.','Задание засчиталось само, ничего не нужно «забирать».'],src:''},
+ levelup:{h:'Уровень = привилегии',li:['Новый уровень открывает конкретное: категории с кешбэком, бесплатную доставку, слоты.','«5 любимых категорий» перестали быть домашним заданием: Варя предлагает их по покупкам, человек подтверждает.'],src:''},
+ together:{h:'Вместе: с кем ещё собирать корзину',li:['Семья: общий список и общая полоска, подросток с лимитом и подтверждением.','Скинуться с друзьями: общая корзина по ссылке, Варя делит чек, одна доставка.','Заказать родителям: мамина обычная корзина на её адрес, платите вы.','Соседский слот, корзины людей, цель района. Варя в чате друзей — идея на потом.'],src:'Попробуйте «Создать» или «Собрать маме»'},
+ split:{h:'Общая корзина по ссылке',li:['Каждый добавляет своё — видно, кто что взял и сколько должен.','Каждый платит свою часть, заказ уходит одной доставкой, когда оплачены все доли.','Для подростков это «скинуться у друга», для взрослых — дача, офис, праздник.','Каждый новый участник ставит приложение по ссылке — естественный канал привлечения.'],src:''},
+ parents:{h:'Заказать родителям',li:['Заказ на другой адрес, оплачиваете вы. Мамина обычная корзина — по её покупкам, с её согласия.','Можно сделать регулярным: Варя собирает раз в неделю и присылает на подтверждение.','Новая аудитория 60+, которая сама приложением не пользуется.'],src:''},
+ teen:{h:'Подросток: тот же концепт, свои сценарии',li:['Чат, полоска, корзина и правила — те же. Меняются плитки, примеры, тон и оплата.','Семейный кошелёк: лимит от родителя, до 500 ₽ — сразу, дороже — подтверждение мамы.','18+ и энергетики недоступны: продажа энергетиков несовершеннолетним запрещена с 1 марта 2025 (304-ФЗ).','«Собираемся у Димы» — та же общая корзина, где каждый скидывается за своё.'],src:'Попробуйте плитки или «скинемся»'},
+ me:{h:'Одна полоска вместо восьми механик',li:['Баллы — это деньги, уровень — статус. Разные вещи, их не смешиваем.','Сезон — месяц, понижение мягкое: 70% порога сохраняет уровень.','Не больше 3 заданий. Серия недельная, с заморозкой.','«Подсказки на главной» — сегмент виден и меняется в один тап.'],src:''},
+ catalog:{h:'Каталог остаётся',li:['Для тех, кто любит выбирать сам, и для быстрых «молоко и хлеб».','Ни баннеров, ни игр — только категории и поиск.','Мостик в чат: «скажите Варе своими словами».'],src:''},
+ qr:{h:'Карта на кассе',li:['Один тап из шапки, работает без интернета. В отзывах: «требовать интернет для карты — ошибка».','На экране карты видна полоска: офлайн-покупка тоже двигает уровень.'],src:''}
+};
+function setNote(k){const n=NOTES[k]||NOTES.empty;$('#note').innerHTML=`<h4>${n.h}</h4><ul>${n.li.map(x=>`<li>${x}</li>`).join('')}</ul>${n.src?`<div class="src">${n.src}</div>`:''}`}
+
+/* ---------------- demo steps ---------------- */
+function prep(){$('#ov').classList.remove('on');$('#cele').classList.remove('on');$('#onb').classList.remove('on');busy=false}
+function ensureCart(){if(cartItems().length)return;let c=S.cards[S.lastCard];if(!c){pushAI(SC.usual());c=S.cards[S.lastCard]}addCard(c.id)}
+function toMass(){if(S.persona==='teen')setPersona('family')}
+const STEPS=[
+ ['Первый запуск','Знакомство, карта найдена, «для кого»',()=>reset()],
+ ['Чистая главная','С чего начинается разговор',()=>{prep();if(S.persona==='teen')S.persona='family';renderEmpty();go('chat')}],
+ ['Холодильник','Что дома у семьи: сроки и остатки',()=>{prep();go('fridge')}],
+ ['Что приготовить','Сначала то, что скоро испортится',()=>{prep();toMass();go('chat');sayCook()}],
+ ['Дозаказать','Что заканчивается — сразу в корзину',()=>{prep();go('fridge');const it=restockItems();if(it.length){addItems(it.filter(([id])=>!S.cart[id]));S.aiUsed=true;openCart()}}],
+ ['Сверить галочками','По истории покупок, без фото',()=>{prep();toMass();go('chat');sayPantry()}],
+ ['Фото холодильника','Сверка и что приготовить',()=>{prep();toMass();go('chat');sayFridge()}],
+ ['Питание семьи','КБЖУ по покупкам и подсказки',()=>{prep();toMass();go('chat');sayNutri()}],
+ ['Запрос своими словами','«Ужин на 4 до 4 000 ₽, без свинины»',()=>{prep();toMass();go('chat');say('Ужин на четверых до 4 000 ₽, без свинины')}],
+ ['Заказ и полоска','Цена, соседи, XP, новый уровень',()=>{prep();go('chat');const c=S.cards[S.lastCard];if(c&&!c.added&&c.items.length)addCard(c.id);else ensureCart();openCart()}],
+ ['Привезли → холодильник','Корзина — промежуточный шаг',()=>{prep();if(!S.inTransit.length){go('chat');ensureCart();placeOrder();$('#cele').classList.remove('on');S._levelUp=null}go('fridge')}],
+ ['Вместе','Семья, скинуться, родителям, соседи',()=>{prep();go('together')}],
+ ['Подросток','Тот же концепт, свои сценарии',()=>{prep();setPersona('teen');go('chat');toast('Подсказки для подростка: тот же чат, другие плитки')}],
+ ['Уровень и задания','Привилегии, задания, серия',()=>{prep();go('me')}],
+ ['Каталог остаётся','Без баннеров, с мостиком в чат',()=>{prep();go('catalog')}]
+];
+function renderSteps(active){
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="step ${i===active?'on':''}" data-step="${i}"><i>${i+1}</i><span><b>${s[0]}</b><span>${s[1]}</span></span></button>`).join('');
+ $('#msteps').innerHTML=STEPS.map((s,i)=>`<button class="${i===active?'on':''}" data-step="${i}">${i+1}. ${s[0]}</button>`).join('');
+}
+function addCard(cid){const c=S.cards[cid];if(!c||!c.items.length||c.added)return;addItems(c.items);c.added=true;S.aiUsed=true;if(c.items.some(x=>x[2]))S.splitCart=true;rerenderCard(cid)}
+
+/* ---------------- reset ---------------- */
+function reset(){
+ S=freshState();cardSeq=0;prevCard=null;busy=false;
+ $('#ov').classList.remove('on');$('#cele').classList.remove('on');
+ renderEmpty();go('chat');renderXP();renderSteps(0);showOnb();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-toast]');if(!t)return;
+ const d=t.dataset;
+ if(d.step!==undefined){const i=+d.step;renderSteps(i);STEPS[i][2]();return}
+ if(d.toast){toast(d.toast);return}
+ if(d.go){prep();go(d.go);return}
+ if(d.chip){go('chat');({'#fridge':sayFridge,'#cook':sayCook,'#restock':sayRestock}[d.chip]||(()=>say(d.chip)))();return}
+ if(d.tile){say(d.tile);return}
+ if(d.say){say(d.say);return}
+ if(d.sayGo){prep();go('chat');say(d.sayGo);return}
+ if(d.cat){S.catFilter=S.catFilter===d.cat?null:d.cat;renderCatalog('');return}
+ const a=d.act;if(!a)return;
+ const c=d.card?S.cards[d.card]:null;
+ switch(a){
+  case 'inc':case 'dec':{const row=c.items.find(x=>x[0]===d.pid);const delta=a==='inc'?1:-1;row[1]+=delta;if(row[1]<=0)c.items=c.items.filter(x=>x[0]!==d.pid);if(c.added){cartAdd(d.pid,delta);renderCart()}rerenderCard(c.id);break}
+  case 'swap':{const row=c.items.find(x=>x[0]===d.pid);const alt=P[d.pid].alt;const q=row[1];const ex=c.items.find(x=>x[0]===alt);if(ex){ex[1]+=q;c.items=c.items.filter(x=>x[0]!==d.pid)}else row[0]=alt;if(c.added){cartAdd(d.pid,-q);cartAdd(alt,q);renderCart()}rerenderCard(c.id);toast('Заменила на «Свою марку» · −'+fmt((P[d.pid].p-P[alt].p)*q)+' ₽');break}
+  case 'addall':addCard(c.id);toast('Добавила в корзину');break;
+  case 'cheaper':{if(busy)break;prevCard=c.id;pushUser('Сделай дешевле');aiReply(cheaper(c.id));setNote('cheaper');break}
+  case 'steps':pushAI({text:R[d.r]||'Шаги появятся здесь'});break;
+  case 'cart':openCart();break;
+  case 'cinc':case 'cdec':cartAdd(d.pid,a==='cinc'?1:-1);renderCart();cartItems().length?openCart():closeSheet();break;
+  case 'slot':S.slot=d.slot;openCart();break;
+  case 'order':placeOrder();break;
+  case 'celeok':if(S._levelUp!=null){levelUp(S._levelUp);S._levelUp=null}else{$('#cele').classList.remove('on');renderXP();setNote(S.persona==='teen'?'teen':'reply')}break;
+  case 'celeclose':$('#cele').classList.remove('on');renderXP();go('me');break;
+  case 'qr':openQR();break;
+  case 'close':closeSheet();break;
+  case 'hist':toast('Прошлые разговоры — в истории. Главная каждый раз начинается с чистого листа, корзина сохраняется');break;
+  case 'newchat':renderEmpty();setNote(S.persona==='teen'?'teen':'empty');toast('Новый разговор. Корзина на месте');break;
+  case 'send':{const v=$('#inp').value;$('#inp').value='';say(v);break}
+  case 'cam':go('chat');openCam();break;
+  case 'camfridge':sayFridge();break;
+  case 'camlist':sayList();break;
+  case 'camitem':sayItem();break;
+  case 'mic':$('#inp').value=S.persona==='teen'?'Перекус после школы до 300 рублей':'Ужин на четверых до 4 000 рублей, без свинины';toast('Голосовой ввод: в прототипе — пример фразы');$('#inp').focus();break;
+  case 'catadd':addItems([[d.pid,1]]);toast(P[d.pid].n+' — в корзине');break;
+  case 'joinslot':S.slot='nb';toast('Соседский слот выбран: 19:00–20:00, доставка 0 ₽');break;
+  case 'kind':addItems([['kindbox',1]]);toast('Набор добавлен в корзину · задание +50 XP после заказа');break;
+  case 'cook':sayCook();break;
+  case 'nutri':sayNutri();break;
+  case 'restock':sayRestock();break;
+  case 'frrestock':{const it=restockItems();if(!it.length){toast('Сейчас ничего не заканчивается');break}addItems(it.filter(([id])=>!S.cart[id]));S.aiUsed=true;openCart();break}
+  case 'cooked':cookedNow(t);break;
+  case 'frx':{const f=S.fridge.find(x=>x.id===d.pid);if(f){f.left=0;renderFridge();toast(P[d.pid].n+': «закончилось» — добавила в дозаказ')}break}
+  case 'deliver':deliver();break;
+  case 'frphoto':sayFridge();break;
+  case 'frsync':sayFridge('sync');break;
+  case 'frcheck':sayPantry();break;
+  case 'ptog':{S.pcheck[d.pid]=!S.pcheck[d.pid];const el=document.getElementById('pantry');if(el)el.outerHTML=pantryHTML();break}
+  case 'pdone':pantryDone();break;
+  case 'onbnext':onbNext();break;
+  case 'pers':S.persona=d.p;document.querySelectorAll('.pers').forEach(b=>b.classList.toggle('on',b.dataset.p===d.p));break;
+  case 'onbstart':onbStart();break;
+  case 'cyclepersona':{const order=['family','solo','teen'];S.persona=order[(order.indexOf(S.persona)+1)%3];renderEmpty();renderMe();toast('Подсказки на главной: '+PERSONA[S.persona].label);break}
+ }
+});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value;e.target.value='';say(v)}});
+$('#csearch').addEventListener('input',e=>renderCatalog(e.target.value));
+$('#resetBtn').addEventListener('click',reset);
+$('#mcpTg').addEventListener('change',e=>$('#display').classList.toggle('nomcp',!e.target.checked));
+
+/* ---------------- fit phone ---------------- */
+function fit(){
+ const vw=document.documentElement.clientWidth;
+ const availW=vw<760?vw-32:414;
+ const s=Math.min(1,(window.innerHeight-40)/868,availW/414);
+ const ph=$('#phone'),ho=$('#holder');
+ ph.style.transform=`scale(${s})`;ho.style.width=414*s+'px';ho.style.height=868*s+'px';
+}
+window.addEventListener('resize',fit);fit();
+reset();
+})();
+</script>
+</body>
+</html>
